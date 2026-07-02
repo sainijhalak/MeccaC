@@ -1,3 +1,4 @@
+/* ===================== MECCA CAMELEON — MULTIPLAYER SERVER (RAILWAY READY) ===================== */
 const express = require('express');
 const cors = require('cors');
 const http = require('http');
@@ -7,11 +8,20 @@ const PORT = process.env.PORT || 3000;
 const PREP_TIME = 30;
 
 const app = express();
-app.use(cors());
+
+// ✅ CORS - Sab ke liye open (Railway ke liye zaroori)
+app.use(cors({
+  origin: "*",
+  methods: ["GET", "POST"],
+  credentials: true
+}));
+
+// ✅ Static files serve karo (public folder)
+app.use(express.static('public'));
 
 const server = http.createServer(app);
 
-// ⬇️ YEH EXACT COPY KARO ⬇️
+// ✅ Socket.io - Railway compatible settings
 const io = new Server(server, {
   cors: {
     origin: "*",
@@ -19,31 +29,21 @@ const io = new Server(server, {
     credentials: true
   },
   transports: ['websocket', 'polling'],
-  allowEIO3: true
+  allowEIO3: true,
+  pingTimeout: 60000,
+  pingInterval: 25000
 });
-// ⬆️ YEH EXACT COPY KARO ⬆️
 
-const PORT = process.env.PORT || 3000;
-const PREP_TIME = 30; // fixed, matches game design doc
-
-const app = express();
-app.use(cors());
+// ✅ Routes
 app.get('/', (req, res) => {
-  res.send('Mecca Cameleon multiplayer server is running. Point your game client at this URL.');
+  res.sendFile(__dirname + '/public/index.html');
 });
-app.get('/health', (req, res) => res.json({ ok: true, lobbies: lobbies.size }));
 
-const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
+app.get('/health', (req, res) => {
+  res.json({ ok: true, timestamp: Date.now() });
+});
 
-/** lobbies: name -> {
- *   name, password, hostId,
- *   settings: { map, mode, hunterCount, roundTime },
- *   players: Map(socketId -> playerState),
- *   phase: 'waiting'|'prep'|'round'|'results',
- *   prepEndTime, roundEndTime  (seconds, Date.now()/1000 based)
- * }
- */
+/* ===================== LOBBY SYSTEM ===================== */
 const lobbies = new Map();
 
 function now() { return Date.now() / 1000; }
@@ -95,7 +95,7 @@ function shuffle(arr) {
   return arr;
 }
 
-/* -------- round lifecycle (mirrors client game.js logic, server-authoritative) -------- */
+/* -------- round lifecycle -------- */
 function startPrep(lobby) {
   const s = lobby.settings;
   const ids = shuffle(Array.from(lobby.players.keys()));
@@ -158,7 +158,7 @@ function checkWinConditions(lobby) {
   }
 }
 
-/* -------- server tick: advances phases on timers -------- */
+/* -------- server tick -------- */
 setInterval(() => {
   const t = now();
   lobbies.forEach(lobby => {
@@ -170,6 +170,7 @@ setInterval(() => {
 
 /* -------- socket handlers -------- */
 io.on('connection', (socket) => {
+  console.log('✅ Player connected:', socket.id);
   let lobbyName = null;
 
   function currentLobby() { return lobbyName ? lobbies.get(lobbyName) : null; }
@@ -197,6 +198,7 @@ io.on('connection', (socket) => {
     socket.join(name);
     socket.emit('lobby-joined', { isHost: true, settings: publicSettings(lobby), roster: roster(lobby), phase: lobby.phase, yourId: socket.id });
     broadcastLobbyState(lobby);
+    console.log('🏠 Lobby created:', name);
   });
 
   socket.on('join-lobby', ({ lobbyName: name, password, playerName }) => {
@@ -211,6 +213,7 @@ io.on('connection', (socket) => {
     socket.join(name);
     socket.emit('lobby-joined', { isHost: false, settings: publicSettings(lobby), roster: roster(lobby), phase: lobby.phase, yourId: socket.id });
     broadcastLobbyState(lobby);
+    console.log('🔗 Player joined:', name);
   });
 
   socket.on('update-settings', (partial) => {
@@ -228,7 +231,10 @@ io.on('connection', (socket) => {
   socket.on('start-game', () => {
     const lobby = currentLobby();
     if (!lobby || lobby.hostId !== socket.id) return;
-    if (lobby.players.size < 1) return;
+    if (lobby.players.size < 2) {
+      socket.emit('lobby-error', { message: 'Need at least 2 players to start!' });
+      return;
+    }
     startPrep(lobby);
   });
 
@@ -319,6 +325,9 @@ io.on('connection', (socket) => {
   }
 });
 
-server.listen(PORT, () => {
-  console.log(`Mecca Cameleon server listening on port ${PORT}`);
+/* ===================== START SERVER ===================== */
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`🎮 Mecca Cameleon Server Running`);
+  console.log(`📡 http://localhost:${PORT}`);
+  console.log(`🌐 Ready for connections on Railway!`);
 });
