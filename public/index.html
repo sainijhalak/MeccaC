@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mecca Cameleon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Mono:wght@400;700&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0b1512;
+    --canopy:#0f2a20;
+    --canopy2:#153a2b;
+    --pink:#ff2e9a;
+    --lime:#c6ff4d;
+    --amber:#ff9e1b;
+    --sky:#4dd0ff;
+    --paper:#f3ecd8;
+    --paper-dim:#cfc7ac;
+    --danger:#ff4d4d;
+    --font-display:'Bungee', system-ui, sans-serif;
+    --font-body:'Rubik', system-ui, sans-serif;
+    --font-mono:'Space Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;padding:0;overflow:hidden;background:var(--ink);font-family:var(--font-body);color:var(--paper);}
+  button{font-family:var(--font-body);cursor:pointer;}
+  input,select{font-family:var(--font-body);}
+
+  /* ---------- background ambience ---------- */
+  #bg-blobs{position:fixed;inset:0;z-index:0;overflow:hidden;background:
+    radial-gradient(1200px 800px at 15% 20%, #16402c 0%, transparent 60%),
+    radial-gradient(1000px 700px at 85% 80%, #2a1a3a 0%, transparent 55%),
+    linear-gradient(160deg, var(--ink), #081008 70%);}
+  .blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35;animation:drift 18s ease-in-out infinite;}
+  .blob.b1{width:420px;height:420px;background:var(--lime);top:-100px;left:-80px;animation-duration:22s;}
+  .blob.b2{width:360px;height:360px;background:var(--pink);bottom:-100px;right:-60px;animation-duration:26s;animation-delay:2s;}
+  .blob.b3{width:300px;height:300px;background:var(--sky);bottom:20%;left:40%;animation-duration:19s;animation-delay:4s;}
+  @keyframes drift{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(40px,-30px) scale(1.15);}}
+
+  /* ---------- menu shell ---------- */
+  #menu-root{position:relative;z-index:2;height:100%;display:flex;align-items:center;justify-content:center;padding:24px;}
+  .screen{display:none;width:100%;max-width:620px;animation:fadeUp .35s ease;}
+  .screen.active{display:block;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+  .card{background:linear-gradient(180deg, rgba(21,58,43,.92), rgba(11,21,18,.94));border:2px solid rgba(198,255,77,.18);border-radius:20px;padding:28px 30px 26px;box-shadow:0 30px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.05);backdrop-filter:blur(6px);}
+
+  .logo-wrap{text-align:center;margin-bottom:22px;}
+  .logo{font-family:var(--font-display);font-size:clamp(32px,6vw,52px);letter-spacing:2px;line-height:1;display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;}
+  .logo span{animation:hue 4.5s ease-in-out infinite;}
+  @keyframes hue{0%{color:var(--lime);}25%{color:var(--sky);}50%{color:var(--pink);}75%{color:var(--amber);}100%{color:var(--lime);}}
+  .tagline{font-family:var(--font-mono);color:var(--paper-dim);font-size:13px;letter-spacing:1px;margin-top:6px;text-transform:uppercase;}
+
+  .menu-btns{display:flex;flex-direction:column;gap:12px;margin-top:24px;}
+  .btn{border:none;border-radius:12px;padding:15px 20px;font-weight:700;font-size:15px;letter-spacing:.3px;transition:transform .12s ease, filter .12s ease;color:var(--ink);}
+  .btn:hover{transform:translateY(-2px);filter:brightness(1.08);}
+  .btn:active{transform:translateY(0);}
+  .btn.primary{background:linear-gradient(135deg,var(--lime),#8fe62f);}
+  .btn.secondary{background:linear-gradient(135deg,var(--sky),#2f9fd8);}
+  .btn.ghost{background:transparent;border:2px solid rgba(243,236,216,.3);color:var(--paper);}
+  .btn.accent{background:linear-gradient(135deg,var(--pink),#c91f74);color:var(--paper);}
+  .btn.danger{background:linear-gradient(135deg,var(--danger),#c92f2f);color:var(--paper);}
+  .btn.small{padding:9px 16px;font-size:13px;border-radius:9px;}
+  .btn.wide{width:100%;}
+  .btn.block{display:block;width:100%;text-align:center;}
+
+  h2.screen-title{font-family:var(--font-display);font-size:22px;color:var(--lime);margin:0 0 4px;}
+  .screen-sub{font-family:var(--font-mono);font-size:12px;color:var(--paper-dim);margin:0 0 20px;}
+
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--paper-dim);margin-bottom:6px;font-family:var(--font-mono);}
+  .field input[type=text],.field input[type=password],.field select{width:100%;padding:11px 13px;border-radius:10px;border:2px solid rgba(243,236,216,.15);background:rgba(0,0,0,.25);color:var(--paper);font-size:14px;outline:none;}
+  .field input:focus,.field select:focus{border-color:var(--lime);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+  .mode-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .mode-card{position:relative;border:2px solid rgba(243,236,216,.15);border-radius:12px;padding:12px 10px;text-align:center;cursor:pointer;background:rgba(0,0,0,.2);}
+  .mode-card input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0;}
+  .mode-card .mc-emoji{font-size:22px;}
+  .mode-card .mc-name{font-weight:700;font-size:13px;margin-top:4px;}
+  .mode-card .mc-desc{font-size:10.5px;color:var(--paper-dim);margin-top:3px;line-height:1.3;}
+  .mode-card:has(input:checked){border-color:var(--lime);background:rgba(198,255,77,.1);}
+
+  .slider-row{display:flex;align-items:center;gap:10px;}
+  .slider-row input[type=range]{flex:1;accent-color:var(--lime);}
+  .slider-row .val{font-family:var(--font-mono);min-width:52px;text-align:right;color:var(--lime);font-weight:700;}
+  .hint-note{font-size:11px;color:var(--paper-dim);margin-top:6px;font-family:var(--font-mono);}
+  .disabled-row{opacity:.4;}
+
+  .btn-pair{display:flex;gap:10px;margin-top:22px;}
+  .btn-pair .btn{flex:1;}
+
+  /* join screen */
+  .search-row{display:flex;gap:10px;margin-bottom:14px;}
+  .search-row input{flex:1;}
+  #list-lobbies{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;}
+  .lobby-card{display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.25);border:1px solid rgba(243,236,216,.12);border-radius:10px;padding:10px 14px;}
+  .lc-name{font-weight:700;font-size:14px;}
+  .lc-meta{font-size:11px;color:var(--paper-dim);font-family:var(--font-mono);margin-top:2px;}
+  .empty-note{font-size:12px;color:var(--paper-dim);text-align:center;padding:24px 10px;font-family:var(--font-mono);}
+
+  /* lobby waiting room */
+  .badge{font-family:var(--font-mono);font-size:11px;padding:3px 9px;border-radius:6px;font-weight:700;letter-spacing:.5px;}
+  .badge-host{background:var(--amber);color:var(--ink);}
+  .badge-guest{background:var(--sky);color:var(--ink);}
+  .lobby-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  #lobby-summary{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--paper-dim);font-family:var(--font-mono);margin:10px 0 16px;}
+  #lobby-summary b{color:var(--paper);}
+  #lobby-net-note{display:flex;gap:8px;background:rgba(255,158,27,.1);border:1px solid rgba(255,158,27,.35);border-radius:10px;padding:10px 12px;font-size:11.5px;color:var(--amber);margin-bottom:14px;line-height:1.4;}
+  #roster-list{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-bottom:18px;}
+  .roster-row{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.2);border-radius:8px;padding:8px 12px;font-size:13px;}
+  .roster-row .roster-tag{margin-left:auto;font-size:10px;font-family:var(--font-mono);color:var(--paper-dim);}
+  .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+  .dot-you{background:var(--lime);box-shadow:0 0 8px var(--lime);}
+  .dot-bot{background:var(--paper-dim);}
+
+  /* toast */
+  #toast{position:fixed;left:50%;top:26px;transform:translateX(-50%) translateY(-10px);background:rgba(11,21,18,.92);border:1px solid var(--lime);color:var(--paper);padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* join modal */
+  #join-modal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);}
+  #join-modal.show{display:flex;}
+  .modal-box{width:320px;background:var(--canopy2);border:2px solid var(--lime);border-radius:14px;padding:22px;}
+  .modal-box h3{margin:0 0 14px;font-family:var(--font-display);font-size:16px;color:var(--lime);}
+  #join-pass-error{color:var(--danger);font-size:11px;min-height:14px;margin-top:6px;font-family:var(--font-mono);}
+
+  /* ================= GAME ================= */
+  #game-root{display:none;position:fixed;inset:0;z-index:1;background:#000;}
+  #game-canvas{width:100%;height:100%;display:block;cursor:crosshair;}
+
+  #crosshair{position:fixed;left:50%;top:50%;width:14px;height:14px;transform:translate(-50%,-50%);pointer-events:none;z-index:5;}
+  #crosshair::before,#crosshair::after{content:'';position:absolute;background:rgba(243,236,216,.85);}
+  #crosshair::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-1px);}
+  #crosshair::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-1px);}
+
+  #hud{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;flex-direction:column;align-items:center;padding:16px 20px 0;pointer-events:none;font-family:var(--font-mono);}
+  .hud-top-row{display:flex;align-items:center;gap:14px;background:rgba(8,16,12,.68);border:1px solid rgba(198,255,77,.2);border-radius:14px;padding:9px 18px;backdrop-filter:blur(4px);}
+  #hud-phase{font-family:var(--font-display);font-size:13px;color:var(--amber);letter-spacing:1px;}
+  #hud-timer{font-size:22px;font-weight:700;color:var(--paper);min-width:64px;text-align:center;}
+  .pill{padding:5px 11px;border-radius:20px;font-size:11.5px;font-weight:700;letter-spacing:.4px;}
+  .role-hider{background:rgba(198,255,77,.18);color:var(--lime);border:1px solid var(--lime);}
+  .role-hunter{background:rgba(255,46,154,.18);color:var(--pink);border:1px solid var(--pink);}
+  .role-\-{background:rgba(255,255,255,.1);}
+  #hud-counts{display:flex;gap:8px;margin-top:8px;}
+  #hud-counts .pill.hiders{background:rgba(198,255,77,.15);color:var(--lime);}
+  #hud-counts .pill.hunters{background:rgba(255,46,154,.15);color:var(--pink);}
+  #hud-leaderboard{display:none;margin-top:8px;background:rgba(8,16,12,.72);border:1px solid rgba(255,158,27,.3);border-radius:10px;padding:8px 14px;font-size:11.5px;min-width:180px;}
+  .lb-title{color:var(--amber);font-weight:700;letter-spacing:1px;margin-bottom:4px;font-size:10.5px;}
+  .lb-row{display:flex;justify-content:space-between;padding:1.5px 0;}
+
+  #hud-feed{position:fixed;top:100px;right:18px;z-index:5;display:flex;flex-direction:column;gap:4px;max-width:280px;pointer-events:none;font-family:var(--font-mono);align-items:flex-end;}
+  .feed-row{background:rgba(8,16,12,.72);border-left:3px solid var(--pink);padding:6px 10px;border-radius:6px;font-size:11.5px;color:var(--paper);text-align:right;}
+
+  #bottom-panel{position:fixed;bottom:18px;left:18px;z-index:5;display:flex;gap:12px;align-items:flex-end;pointer-events:none;font-family:var(--font-mono);}
+  .panel-chip{background:rgba(8,16,12,.72);border:1px solid rgba(198,255,77,.2);border-radius:12px;padding:10px 14px;font-size:11px;color:var(--paper-dim);}
+  .panel-chip b{display:block;color:var(--paper);font-size:13px;margin-top:2px;}
+  #hud-swatch-color{width:26px;height:26px;border-radius:6px;border:2px solid var(--paper);display:inline-block;vertical-align:middle;margin-right:6px;background:#8a8a8a;}
+
+  #hints{position:fixed;bottom:18px;right:18px;z-index:5;background:rgba(8,16,12,.72);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;font-family:var(--font-mono);font-size:11px;color:var(--paper-dim);line-height:1.7;}
+  #hints b{color:var(--lime);}
+
+  #prep-banner{display:none;position:fixed;inset:0;z-index:8;align-items:center;justify-content:center;flex-direction:column;background:rgba(5,10,8,.45);pointer-events:none;}
+  #prep-banner .pb-label{font-family:var(--font-display);font-size:20px;color:var(--amber);letter-spacing:2px;text-shadow:0 2px 12px rgba(0,0,0,.6);}
+  #prep-count{font-family:var(--font-display);font-size:96px;color:var(--lime);text-shadow:0 4px 24px rgba(0,0,0,.7);line-height:1;}
+  #prep-banner .pb-sub{font-family:var(--font-mono);font-size:13px;color:var(--paper);margin-top:6px;text-align:center;max-width:420px;}
+
+  #pointer-prompt{display:none;position:fixed;inset:0;z-index:7;align-items:center;justify-content:center;background:rgba(0,0,0,.35);pointer-events:none;}
+  #pointer-prompt.show{display:flex;}
+  #pointer-prompt span{font-family:var(--font-mono);background:rgba(8,16,12,.85);border:1px solid var(--lime);padding:12px 20px;border-radius:10px;font-size:13px;}
+
+  #pause-menu,#results-screen{display:none;position:fixed;inset:0;z-index:9;align-items:center;justify-content:center;background:rgba(3,8,6,.72);}
+  #pause-menu.show,#results-screen.show{display:flex;}
+  .pause-box{width:280px;background:var(--canopy2);border:2px solid rgba(198,255,77,.3);border-radius:16px;padding:24px;text-align:center;}
+  .pause-box h3{font-family:var(--font-display);color:var(--lime);margin:0 0 18px;font-size:18px;}
+  .pause-box .btn{margin-bottom:10px;}
+  .results-box{width:340px;background:var(--canopy2);border:2px solid var(--amber);border-radius:18px;padding:28px;text-align:center;}
+  #results-title{font-family:var(--font-display);font-size:24px;color:var(--amber);margin-bottom:10px;text-shadow:0 2px 10px rgba(0,0,0,.5);}
+  #results-lines{font-family:var(--font-mono);font-size:13px;color:var(--paper);line-height:1.9;margin-bottom:20px;}
+
+  .online-tabs{display:flex;gap:8px;margin-bottom:16px;}
+  .tab-btn{flex:1;background:rgba(0,0,0,.2);border:2px solid rgba(243,236,216,.15);color:var(--paper-dim);}
+  .tab-btn.active{border-color:var(--lime);color:var(--lime);background:rgba(198,255,77,.08);}
+  .online-panel{display:none;}
+  .online-panel.active{display:block;}
+  #online-status{min-height:18px;font-size:12px;font-family:var(--font-mono);margin:6px 0 4px;color:var(--paper-dim);}
+  #online-status.err{color:var(--danger);}
+  #online-status.ok{color:var(--lime);}
+  #lobby-waiting-msg{background:rgba(77,208,255,.1);border:1px solid rgba(77,208,255,.35);color:var(--sky);font-family:var(--font-mono);font-size:13px;text-align:center;padding:12px;border-radius:10px;margin-bottom:14px;}
+
+  @media (max-width:600px){
+    .mode-cards{grid-template-columns:1fr;}
+    .row2{grid-template-columns:1fr;}
+    #hints{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div id="bg-blobs"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<!-- ============ MENUS ============ -->
+<div id="menu-root">
+
+  <!-- MAIN -->
+  <div class="screen" id="screen-main">
+    <div class="card">
+      <div class="logo-wrap">
+        <div class="logo">
+          <span>M</span><span>E</span><span>C</span><span>C</span><span>A</span>&nbsp;
+          <span>C</span><span>A</span><span>M</span><span>E</span><span>L</span><span>E</span><span>O</span><span>N</span>
+        </div>
+        <div class="tagline">Paint. Pose. Panic. — a hide &amp; seek party game</div>
+      </div>
+      <div class="menu-btns">
+        <button class="btn accent" id="btn-online">🌐 Play Online (invite friends)</button>
+        <button class="btn primary" id="btn-create">🛠️ Create Practice Lobby (bots)</button>
+        <button class="btn secondary" id="btn-join">🔎 Load a Saved Practice Lobby</button>
+        <button class="btn ghost" id="btn-quick">⚡ Quick Match (practice vs bots)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE -->
+  <div class="screen" id="screen-create">
+    <div class="card">
+      <h2 class="screen-title">Create Server</h2>
+      <p class="screen-sub">Set up your lobby &amp; house rules.</p>
+
+      <div class="row2">
+        <div class="field">
+          <label>Lobby Name</label>
+          <input type="text" id="inp-lobbyname" placeholder="e.g. Friday Night Chaos" maxlength="24" />
+        </div>
+        <div class="field">
+          <label>Password (optional)</label>
+          <input type="password" id="inp-password" placeholder="leave blank for none" maxlength="24" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Map</label>
+        <select id="sel-map">
+          <option value="canopy">Canopy Court — green &amp; earthy jungle yard</option>
+          <option value="canyon">Color Canyon — neon desert canyon</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Game Mode</label>
+        <div class="mode-cards">
+          <label class="mode-card">
+            <input type="radio" name="mode" value="normal" checked />
+            <div class="mc-emoji">🙈</div><div class="mc-name">Normal</div>
+            <div class="mc-desc">Survive the timer without getting tagged.</div>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="mode" value="infection" />
+            <div class="mc-emoji">🧟</div><div class="mc-name">Infection</div>
+            <div class="mc-desc">Tagged Hiders join the Hunters instead of dying.</div>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="mode" value="double" />
+            <div class="mc-emoji">💥</div><div class="mc-name">Double</div>
+            <div class="mc-desc">Everyone hides, then everyone hunts. Most tags wins.</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Players in Lobby</label>
+        <div class="slider-row">
+          <input type="range" id="rng-total" min="2" max="24" value="8" />
+          <span class="val" id="lbl-total">8</span>
+        </div>
+      </div>
+
+      <div class="field" id="hunters-row">
+        <label>Hunters</label>
+        <div class="slider-row">
+          <input type="range" id="rng-hunters" min="1" max="7" value="2" />
+          <span class="val" id="lbl-hunters">2</span>
+        </div>
+        <div class="hint-note" id="hunters-note">How many players start the round as Hunters.</div>
+      </div>
+
+      <div class="field">
+        <label>Round Time Limit</label>
+        <div class="slider-row">
+          <input type="range" id="rng-time" min="30" max="240" step="10" value="90" />
+          <span class="val" id="lbl-time">1:30</span>
+        </div>
+        <div class="hint-note">Prep phase is a fixed 30 seconds before every round.</div>
+      </div>
+
+      <div class="btn-pair">
+        <button class="btn ghost" id="btn-create-back">Back</button>
+        <button class="btn primary" id="btn-create-confirm">Create &amp; Enter Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOIN -->
+  <div class="screen" id="screen-join">
+    <div class="card">
+      <h2 class="screen-title">Join Server</h2>
+      <p class="screen-sub">Search by lobby name, then enter the password.</p>
+      <div class="search-row">
+        <input type="text" id="inp-search" placeholder="Search lobby name..." />
+        <button class="btn secondary small" id="btn-refresh">Refresh</button>
+      </div>
+      <div id="list-lobbies"></div>
+      <div class="btn-pair">
+        <button class="btn ghost wide" id="btn-join-back">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAY ONLINE (real multiplayer) -->
+  <div class="screen" id="screen-online">
+    <div class="card">
+      <h2 class="screen-title">Play Online</h2>
+      <p class="screen-sub">Connect to a real server so friends on other devices can join.</p>
+
+      <div class="field">
+        <label>Server URL</label>
+        <input type="text" id="online-server-url" placeholder="https://your-app.onrender.com" />
+        <div class="hint-note">Deploy the included Node.js server (see README) and paste its URL here. Everyone playing together enters the same URL.</div>
+      </div>
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="online-playername" placeholder="e.g. Alex" maxlength="18" />
+      </div>
+
+      <div class="online-tabs">
+        <button class="btn small ghost tab-btn active" id="tab-create-btn">Create Lobby</button>
+        <button class="btn small ghost tab-btn" id="tab-join-btn">Join Lobby</button>
+      </div>
+
+      <div id="online-create-panel" class="online-panel active">
+        <div class="row2">
+          <div class="field">
+            <label>Lobby Name</label>
+            <input type="text" id="online-lobbyname" placeholder="e.g. Friday Night Chaos" maxlength="24" />
+          </div>
+          <div class="field">
+            <label>Password (optional)</label>
+            <input type="password" id="online-password" placeholder="leave blank for none" maxlength="24" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Map</label>
+          <select id="online-map">
+            <option value="canopy">Canopy Court — green &amp; earthy jungle yard</option>
+            <option value="canyon">Color Canyon — neon desert canyon</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Game Mode</label>
+          <div class="mode-cards">
+            <label class="mode-card">
+              <input type="radio" name="online-mode" value="normal" checked />
+              <div class="mc-emoji">🙈</div><div class="mc-name">Normal</div>
+              <div class="mc-desc">Survive the timer without getting tagged.</div>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="online-mode" value="infection" />
+              <div class="mc-emoji">🧟</div><div class="mc-name">Infection</div>
+              <div class="mc-desc">Tagged Hiders join the Hunters instead of dying.</div>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="online-mode" value="double" />
+              <div class="mc-emoji">💥</div><div class="mc-name">Double</div>
+              <div class="mc-desc">Everyone hides, then everyone hunts. Most tags wins.</div>
+            </label>
+          </div>
+        </div>
+        <div class="field" id="online-hunters-row">
+          <label>Hunters</label>
+          <div class="slider-row">
+            <input type="range" id="online-hunters" min="1" max="8" value="1" />
+            <span class="val" id="online-hunters-lbl">1</span>
+          </div>
+          <div class="hint-note" id="online-hunters-note">How many players start the round as Hunters. Clamped to however many people have joined when you hit Start.</div>
+        </div>
+        <div class="field">
+          <label>Round Time Limit</label>
+          <div class="slider-row">
+            <input type="range" id="online-roundtime" min="30" max="240" step="10" value="90" />
+            <span class="val" id="online-roundtime-lbl">1:30</span>
+          </div>
+          <div class="hint-note">Prep phase is a fixed 30 seconds before every round.</div>
+        </div>
+      </div>
+
+      <div id="online-join-panel" class="online-panel">
+        <div class="row2">
+          <div class="field">
+            <label>Lobby Name</label>
+            <input type="text" id="online-join-lobbyname" placeholder="Ask the host for this" maxlength="24" />
+          </div>
+          <div class="field">
+            <label>Password</label>
+            <input type="password" id="online-join-password" placeholder="if the host set one" maxlength="24" />
+          </div>
+        </div>
+      </div>
+
+      <div id="online-status"></div>
+
+      <div class="btn-pair">
+        <button class="btn ghost" id="btn-online-back">Back</button>
+        <button class="btn primary" id="online-connect-btn">Create &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOBBY WAITING ROOM -->
+  <div class="screen" id="screen-lobby">
+    <div class="card">
+      <div class="lobby-head">
+        <h2 class="screen-title" id="lobby-title" style="margin:0;">Lobby</h2>
+        <span class="badge" id="lobby-host-badge">HOST</span>
+      </div>
+      <div id="lobby-summary"></div>
+      <div id="lobby-net-note">
+        ⚠️ <span>This is a browser-only demo — there's no live backend server, so "servers" are simulated locally and other players are AI bots standing in for your friends. You're playing with the settings you loaded.</span>
+      </div>
+      <div id="roster-list"></div>
+      <div id="lobby-waiting-msg" style="display:none;">⏳ Waiting for the host to start the game...</div>
+      <div class="btn-pair">
+        <button class="btn ghost" id="btn-lobby-back">Leave</button>
+        <button class="btn primary" id="btn-start">▶ Start Game</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- join password modal -->
+<div id="join-modal">
+  <div class="modal-box">
+    <h3 id="join-modal-title">Join Lobby</h3>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="join-pass-input" placeholder="Enter password" />
+    </div>
+    <div id="join-pass-error"></div>
+    <div class="btn-pair">
+      <button class="btn ghost" id="btn-join-cancel">Cancel</button>
+      <button class="btn accent" id="btn-join-confirm">Join</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ============ GAME ============ -->
+<div id="game-root">
+  <canvas id="game-canvas"></canvas>
+  <div id="crosshair"></div>
+
+  <div id="hud">
+    <div class="hud-top-row">
+      <span id="hud-phase">PREP</span>
+      <span id="hud-timer">0:30</span>
+      <span class="pill role-hider" id="hud-role">HIDER</span>
+    </div>
+    <div id="hud-counts"></div>
+    <div id="hud-leaderboard"></div>
+  </div>
+
+  <div id="hud-feed"></div>
+
+  <div id="bottom-panel">
+    <div class="panel-chip">
+      Camo <b><span id="hud-swatch-color"></span>Press E to sample</b>
+    </div>
+    <div class="panel-chip">
+      Pose <b id="hud-pose-label">Standing</b>
+    </div>
+  </div>
+
+  <div id="hints">
+    <b>WASD</b> Move &nbsp; <b>Mouse</b> Look<br/>
+    <b>E</b> Sample &amp; Paint Color &nbsp; <b>C</b> Change Pose<br/>
+    <b>Click</b> Shoot (Hunters only) &nbsp; <b>Esc</b> Pause
+  </div>
+
+  <div id="prep-banner">
+    <div class="pb-label">GET READY — CAMOUFLAGE!</div>
+    <div id="prep-count">30</div>
+    <div class="pb-sub">Hiders: find a spot, press <b>E</b> over any surface to sample its color, <b>C</b> to change your pose.</div>
+  </div>
+
+  <div id="pointer-prompt"><span>Click anywhere to enable mouse look</span></div>
+
+  <div id="pause-menu">
+    <div class="pause-box">
+      <h3>Paused</h3>
+      <button class="btn primary wide" id="btn-resume">Resume</button>
+      <button class="btn danger wide" id="btn-quit">Quit to Menu</button>
+    </div>
+  </div>
+
+  <div id="results-screen">
+    <div class="results-box">
+      <div id="results-title">RESULTS</div>
+      <div id="results-lines"></div>
+      <button class="btn primary wide" id="btn-again">Play Again</button>
+      <button class="btn ghost wide" id="btn-mainmenu-fromresults" style="margin-top:10px;">Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===================== MECCA CAMELEON — GAME ENGINE ===================== */
+(function () {
+  'use strict';
+
+  /* ---------- tiny seeded RNG ---------- */
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+  function randRange(rng, a, b) { return a + rng() * (b - a); }
+
+  /* ---------- MAP DEFINITIONS ---------- */
+  const MAPS = {
+    canopy: {
+      name: 'Canopy Court',
+      seed: 1337,
+      size: 56,
+      tileDiv: 14,
+      groundPalette: ['#2f6b3a', '#3a7d45', '#4a8f52', '#276b52', '#5c8f3a', '#1f5c3a', '#6b8f2f', '#357a4f', '#2a5c3f', '#4f7a2f'],
+      propPalette: ['#c94f3d', '#e0a83a', '#3d6fc9', '#e0e0e0', '#7a3dc9', '#c93da0', '#3dc9a8', '#c9c23d', '#8f5a2f', '#5a5a5a'],
+      propDensity: 40
+    },
+    canyon: {
+      name: 'Color Canyon',
+      seed: 77,
+      size: 64,
+      tileDiv: 16,
+      groundPalette: ['#d18a4a', '#c97a3a', '#e0a05a', '#b06b3a', '#e0b070', '#a85c2f', '#cc8850', '#9c5a2a', '#e6935a', '#b57840'],
+      propPalette: ['#ff2e9a', '#c6ff4d', '#ff9e1b', '#4dd0ff', '#ffe14d', '#9c4dff', '#ff4d4d', '#4dffb0', '#ffffff', '#2a2a2a'],
+      propDensity: 46
+    }
+  };
+
+  /* ---------- FUNNY BOT NAMES ---------- */
+  const BOT_NAMES = [
+    'Camo Kevin', 'Sneaky Steve', 'Sir Hides-a-Lot', 'Blob Norris', 'Pixel Pete',
+    'Gary the Ghost', 'Chameleon Chad', 'Bush Brenda', 'Wally the Wall', 'Suspicious Susan',
+    'Barry Box', 'Freckle Fred', 'Nacho', 'Turnip Tim', 'Rocky Rhodes',
+    'Doris the Door', 'Lurky Larry', 'Mossy Moe', 'Crate Kate', 'Ninja Nadia',
+    'Puddle Paul', 'Shifty Shane', 'Bandit Bea', 'Gravel Gary', 'Cactus Carl',
+    'Foggy Faye', 'Wisp', 'Chunky Chip', 'Tango', 'Zippy Zoe'
+  ];
+
+  /* ============================================================
+     GAME OBJECT — exposed as window.MeccaGame
+  ============================================================ */
+  const Game = {
+    scene: null, camera: null, renderer: null, clock: null,
+    world: { group: null, obstacles: [], tiles: [] },
+    chars: [],       // all Character instances
+    human: null,
+    settings: null,
+    phase: 'idle',   // idle | prep | round | results
+    prepEndTime: 0, roundEndTime: 0,
+    feed: [],
+    yaw: 0, pitch: 0,
+    keys: {},
+    pointerLocked: false,
+    lastShot: 0,
+    started: false,
+    _uiTick: 0,
+
+    // ---- network mode ----
+    networkMode: false, netId: null,
+    onLocalShot: null, onLocalPaint: null, onLocalPose: null, onLocalTaunt: null,
+
+    init(canvas) {
+      this.canvas = canvas;
+      const THREE = window.THREE;
+      this.scene = new THREE.Scene();
+      this.scene.background = new THREE.Color('#0b1512');
+      this.scene.fog = new THREE.Fog('#0b1512', 30, 85);
+
+      this.camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 500);
+      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+      this.renderer.shadowMap.enabled = true;
+
+      const hemi = new THREE.HemisphereLight('#bcd6ff', '#26361f', 0.9);
+      this.scene.add(hemi);
+      const sun = new THREE.DirectionalLight('#fff3d6', 1.15);
+      sun.position.set(30, 45, 15);
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.camera.left = -50; sun.shadow.camera.right = 50;
+      sun.shadow.camera.top = 50; sun.shadow.camera.bottom = -50;
+      this.scene.add(sun);
+
+      this.clock = new THREE.Clock();
+
+      window.addEventListener('resize', () => {
+        this.camera.aspect = window.innerWidth / window.innerHeight;
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      this._bindInput();
+    },
+
+    /* ---------------- WORLD BUILD ---------------- */
+    buildMap(mapKey) {
+      const THREE = window.THREE;
+      if (this.world.group) {
+        this.scene.remove(this.world.group);
+      }
+      const group = new THREE.Group();
+      const obstacles = [];
+      const tiles = [];
+      const def = MAPS[mapKey];
+      const rng = mulberry32(def.seed);
+      const size = def.size;
+      const div = def.tileDiv;
+      const tileSize = size / div;
+
+      // ground tiles
+      const tileGeo = new THREE.BoxGeometry(tileSize * 0.98, 0.4, tileSize * 0.98);
+      for (let x = 0; x < div; x++) {
+        for (let z = 0; z < div; z++) {
+          const color = pick(rng, def.groundPalette);
+          const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
+          const mesh = new THREE.Mesh(tileGeo, mat);
+          mesh.position.set(
+            -size / 2 + tileSize / 2 + x * tileSize,
+            -0.2,
+            -size / 2 + tileSize / 2 + z * tileSize
+          );
+          mesh.receiveShadow = true;
+          mesh.userData.isGround = true;
+          group.add(mesh);
+          tiles.push(mesh);
+        }
+      }
+
+      // border walls (keep everyone inside, also paintable + block shots)
+      const wallH = 5, wallT = 1;
+      const wallMat = new THREE.MeshStandardMaterial({ color: '#33261a', roughness: 1 });
+      const wallDefs = [
+        [0, wallH / 2, -size / 2, size + wallT, wallH, wallT],
+        [0, wallH / 2, size / 2, size + wallT, wallH, wallT],
+        [-size / 2, wallH / 2, 0, wallT, wallH, size + wallT],
+        [size / 2, wallH / 2, 0, wallT, wallH, size + wallT]
+      ];
+      wallDefs.forEach(([x, y, z, w, h, d]) => {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+        mesh.position.set(x, y, z);
+        mesh.receiveShadow = true; mesh.castShadow = true;
+        group.add(mesh);
+        obstacles.push({ mesh, hx: w / 2, hz: d / 2, x, z, solid: true });
+      });
+
+      // scattered props (hiding spots + eyedropper targets)
+      const shapes = ['box', 'box', 'box', 'cyl', 'cyl'];
+      const safeRadius = 6; // keep clear center-ish spawn zone
+      for (let i = 0; i < def.propDensity; i++) {
+        let x, z, tries = 0;
+        do {
+          x = randRange(rng, -size / 2 + 4, size / 2 - 4);
+          z = randRange(rng, -size / 2 + 4, size / 2 - 4);
+          tries++;
+        } while (Math.hypot(x, z) < safeRadius && tries < 20);
+
+        const shape = pick(rng, shapes);
+        const color = pick(rng, def.propPalette);
+        const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.75 });
+        let mesh, hx, hz, h;
+        if (shape === 'box') {
+          const w = randRange(rng, 1.4, 3.2), d = randRange(rng, 1.4, 3.2);
+          h = randRange(rng, 1.2, 3.4);
+          mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+          hx = w / 2; hz = d / 2;
+        } else {
+          const r = randRange(rng, 0.7, 1.6);
+          h = randRange(rng, 1.4, 3.6);
+          mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 14), mat);
+          hx = r; hz = r;
+        }
+        mesh.position.set(x, h / 2 - 0.2, z);
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        mesh.userData.isProp = true;
+        group.add(mesh);
+        obstacles.push({ mesh, hx, hz, x, z, solid: true });
+      }
+
+      this.scene.add(group);
+      this.world = { group, obstacles, tiles, def, size };
+    },
+
+    /* ---------------- CHARACTERS ---------------- */
+    makeCharacterMesh(colorHex) {
+      const THREE = window.THREE;
+      const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.6 });
+      const group = new THREE.Group();
+
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, 1.15, 12), mat);
+      body.position.y = 0.78;
+      body.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 12), mat);
+      head.position.y = 1.55;
+      head.castShadow = true;
+      const visor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.14, 0.12),
+        new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.4 })
+      );
+      visor.position.set(0, 1.58, 0.32);
+
+      group.add(body, head, visor);
+
+      const pulse = new THREE.Mesh(
+        new THREE.TorusGeometry(0.9, 0.045, 8, 30),
+        new THREE.MeshBasicMaterial({ color: '#fff6c9', transparent: true, opacity: 0 })
+      );
+      pulse.rotation.x = Math.PI / 2;
+      pulse.position.y = 0.15;
+      group.add(pulse);
+
+      return { group, mat, pulse, baseHead: 1.55, baseBody: 0.78 };
+    },
+
+    spawnCharacters() {
+      const THREE = window.THREE;
+      // clear old
+      this.chars.forEach(c => this.scene.remove(c.group));
+      this.chars = [];
+
+      const n = this.settings.totalPlayers;
+      const size = this.world.size;
+      const rng = mulberry32(Date.now() % 100000);
+      const usedNames = new Set();
+
+      for (let i = 0; i < n; i++) {
+        const isHuman = i === 0;
+        let name = 'You';
+        if (!isHuman) {
+          do { name = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)]; } while (usedNames.has(name));
+          usedNames.add(name);
+        }
+        const startColor = '#8a8a8a';
+        const visual = this.makeCharacterMesh(startColor);
+        const angle = (i / n) * Math.PI * 2;
+        const r = Math.min(size, 60) * 0.28;
+        visual.group.position.set(Math.cos(angle) * r, 0, Math.sin(angle) * r);
+        this.scene.add(visual.group);
+
+        const ch = {
+          id: i, netId: null, isHuman, isRemote: false, name,
+          group: visual.group, mat: visual.mat, pulse: visual.pulse,
+          baseHead: visual.baseHead, baseBody: visual.baseBody,
+          pose: 'stand', poseScale: 1, poseTargetScale: 1,
+          role: 'hider', alive: true, tagsMade: 0,
+          yaw: angle + Math.PI,
+          nextTaunt: 0, pulseT: 0,
+          aiState: 'idle', aiTarget: null, aiRepickAt: 0,
+          hasPrepped: false, stunnedUntil: 0, frozen: false,
+          speed: 4.6
+        };
+        this.chars.push(ch);
+      }
+      this.human = this.chars[0];
+      this.yaw = this.human.yaw;
+      this.pitch = -0.12;
+    },
+
+    /* ---------------- ROUND / MODE FLOW ---------------- */
+    startMatch(settings) {
+      this.settings = settings;
+      this.buildMap(settings.map);
+      this.spawnCharacters();
+      this.startPrep();
+      this.started = true;
+    },
+
+    /* ---- NETWORK MATCH: called when the server broadcasts 'match-start' ---- */
+    startNetworkMatch(settings, roster, myId, prepEndTime) {
+      const THREE = window.THREE;
+      this.networkMode = true;
+      this.netId = myId;
+      this.settings = settings;
+      this.buildMap(settings.map);
+
+      this.chars.forEach(c => this.scene.remove(c.group));
+      this.chars = [];
+      this.human = null;
+
+      const n = roster.length;
+      const size = this.world.size;
+      roster.forEach((p, i) => {
+        const isHuman = p.id === myId;
+        const visual = this.makeCharacterMesh(p.color || '#8a8a8a');
+        const angle = (i / n) * Math.PI * 2;
+        const r = Math.min(size, 60) * 0.28;
+        const sx = Math.cos(angle) * r, sz = Math.sin(angle) * r;
+        visual.group.position.set(sx, 0, sz);
+        this.scene.add(visual.group);
+        const ch = {
+          id: p.id, netId: p.id, isHuman, isRemote: !isHuman, name: p.name,
+          group: visual.group, mat: visual.mat, pulse: visual.pulse,
+          baseHead: visual.baseHead, baseBody: visual.baseBody,
+          pose: 'stand', poseScale: 1, poseTargetScale: 1,
+          role: p.role || 'hider', alive: true, tagsMade: 0,
+          yaw: angle + Math.PI,
+          nextTaunt: 0, pulseT: 0,
+          netTarget: { x: sx, z: sz, yaw: angle + Math.PI },
+          aiState: 'idle', aiTarget: null, aiRepickAt: 0,
+          hasPrepped: false, stunnedUntil: 0, frozen: false,
+          speed: 4.6
+        };
+        this.chars.push(ch);
+        if (isHuman) this.human = ch;
+      });
+
+      if (!this.human) return; // shouldn't happen — we weren't in our own roster
+      this.yaw = this.human.yaw;
+      this.pitch = -0.12;
+      this.phase = 'prep';
+      this.prepEndTime = prepEndTime;
+      this.roundEndTime = 0;
+      this.feed = [];
+      this._syncRosterFromNet(roster);
+      this.addFeed(settings.mode === 'double'
+        ? 'Everyone is hiding & camouflaging! Prep time!'
+        : `Hiders are camouflaging! Hunters released in ${settings.prepTime}s.`);
+      this.started = true;
+    },
+
+    /* ---- applied when the server tells us the phase changed (round start / results) ---- */
+    applyNetPhase(d) {
+      if (!this.networkMode) return;
+      this.phase = d.phase;
+      if (d.roundEndTime) this.roundEndTime = d.roundEndTime;
+      if (d.roster) this._syncRosterFromNet(d.roster);
+      this.feed = [];
+      if (d.phase === 'round') {
+        this.addFeed(this.settings.mode === 'double' ? 'GO GO GO! Everyone hunts everyone!' : 'Hunt is ON!');
+      }
+    },
+
+    /* ---- reconcile role/alive/color/pose from an authoritative server roster snapshot ---- */
+    _syncRosterFromNet(roster) {
+      roster.forEach(p => {
+        const c = this.findByNetId(p.id);
+        if (!c) return;
+        c.role = p.role;
+        c.alive = p.alive;
+        c.tagsMade = p.tagsMade;
+        c.group.visible = c.alive;
+        if (!c.isHuman) {
+          if (p.color) c.mat.color.set(p.color);
+          if (p.pose && p.pose !== c.pose) {
+            c.pose = p.pose;
+            c.poseTargetScale = p.pose === 'stand' ? 1 : (p.pose === 'crouch' ? 0.62 : 0.32);
+          }
+        }
+        c.frozen = (this.settings.mode !== 'double' && c.role === 'hunter' && this.phase === 'prep');
+      });
+    },
+
+    findByNetId(id) { return this.chars.find(c => c.netId === id); },
+
+    removeRemote(id) {
+      const idx = this.chars.findIndex(c => c.netId === id && !c.isHuman);
+      if (idx === -1) return;
+      this.scene.remove(this.chars[idx].group);
+      this.chars.splice(idx, 1);
+    },
+
+    applyNetState(id, d) {
+      const c = this.findByNetId(id);
+      if (!c || c.isHuman) return;
+      c.netTarget = { x: d.x, z: d.z, yaw: d.yaw };
+      if (d.pose && d.pose !== c.pose) {
+        c.pose = d.pose;
+        c.poseTargetScale = d.pose === 'stand' ? 1 : (d.pose === 'crouch' ? 0.62 : 0.32);
+      }
+    },
+
+    applyNetPaint(id, colorHex) {
+      const c = this.findByNetId(id);
+      if (c && !c.isHuman) c.mat.color.set(colorHex);
+    },
+
+    applyNetPose(id, pose) {
+      const c = this.findByNetId(id);
+      if (!c || c.isHuman) return;
+      c.pose = pose;
+      c.poseTargetScale = pose === 'stand' ? 1 : (pose === 'crouch' ? 0.62 : 0.32);
+    },
+
+    applyNetTaunt(id) {
+      const c = this.findByNetId(id);
+      if (!c) return;
+      c.pulseT = 0.001;
+      window.dispatchEvent(new CustomEvent('mc-taunt', { detail: false }));
+    },
+
+    applyNetHit(d) {
+      const shooter = this.findByNetId(d.shooterId);
+      const target = this.findByNetId(d.targetId);
+      if (!target) return;
+      if (d.mode === 'normal') {
+        target.alive = false;
+        target.group.visible = false;
+        this.addFeed(`${d.targetName} was tagged by ${d.shooterName}!`);
+        window.dispatchEvent(new CustomEvent('mc-hit', { detail: { isYou: !!(shooter && shooter.isHuman), victimIsYou: target.isHuman } }));
+      } else if (d.mode === 'infection') {
+        target.role = 'hunter';
+        target.mat.emissive && target.mat.emissive.set('#3a0010');
+        this.addFeed(`${d.targetName} got infected by ${d.shooterName}!`);
+        window.dispatchEvent(new CustomEvent('mc-infect', { detail: { isYou: !!(shooter && shooter.isHuman), victimIsYou: target.isHuman } }));
+      } else if (d.mode === 'double') {
+        if (shooter) shooter.tagsMade = d.tagsMade;
+        target.stunnedUntil = performance.now() / 1000 + 2.2;
+        this.addFeed(`${d.shooterName} tagged ${d.targetName}! (${d.tagsMade})`);
+        window.dispatchEvent(new CustomEvent('mc-hit', { detail: { isYou: !!(shooter && shooter.isHuman), victimIsYou: target.isHuman } }));
+      }
+    },
+
+    applyNetResults(d) {
+      this.phase = 'results';
+      this.results = d;
+      window.dispatchEvent(new CustomEvent('mc-results', { detail: d }));
+    },
+
+    resetToMenu() {
+      this.started = false;
+      this.networkMode = false;
+      this.netId = null;
+      this.chars.forEach(c => this.scene && this.scene.remove(c.group));
+      this.chars = [];
+      this.human = null;
+      this.phase = 'idle';
+    },
+
+    startPrep() {
+      const s = this.settings;
+      this.phase = 'prep';
+      this.feed = [];
+      this.prepEndTime = performance.now() / 1000 + s.prepTime;
+
+      // role assignment
+      const ids = this.chars.map(c => c.id);
+      shuffle(ids);
+      let hunterIds = [];
+      if (s.mode === 'normal' || s.mode === 'infection') {
+        hunterIds = ids.slice(0, s.hunterCount);
+      } // double: no hunters yet
+
+      this.chars.forEach(c => {
+        c.alive = true;
+        c.tagsMade = 0;
+        c.hasPrepped = false;
+        c.stunnedUntil = 0;
+        c.pose = 'stand'; c.poseTargetScale = 1; c.poseScale = 1;
+        c.group.visible = true;
+        c.role = hunterIds.includes(c.id) ? 'hunter' : 'hider';
+        c.frozen = (c.role === 'hunter'); // hunters wait in pen during prep (modes 1&2)
+        c.mat.color.set('#8a8a8a');
+        c.mat.emissive && c.mat.emissive.set('#000000');
+        if (c.role === 'hider') this.scheduleTaunt(c);
+
+        // place hunters in a holding pen corner during prep for normal/infection
+        if (c.frozen) {
+          const idx = this.chars.filter(x => x.role === 'hunter').indexOf(c);
+          const penX = -this.world.size / 2 + 3 + (idx % 4) * 2;
+          const penZ = -this.world.size / 2 + 3 + Math.floor(idx / 4) * 2;
+          c.group.position.set(penX, 0, penZ);
+        }
+      });
+
+      this.addFeed(s.mode === 'double'
+        ? 'Everyone is hiding & camouflaging! Prep time!'
+        : `Hiders are camouflaging! Hunters released in ${s.prepTime}s.`);
+    },
+
+    scheduleTaunt(c) {
+      c.nextTaunt = performance.now() / 1000 + randRange(Math.random, 10, 15);
+    },
+
+    releaseHunters() {
+      this.chars.forEach(c => {
+        if (c.role === 'hunter') {
+          c.frozen = false;
+          const size = this.world.size;
+          const rng = Math.random;
+          c.group.position.set(randRange(rng, -size / 2 + 5, size / 2 - 5), 0, randRange(rng, -size / 2 + 5, size / 2 - 5));
+          c.aiState = 'patrol';
+        }
+      });
+    },
+
+    goToRound() {
+      const s = this.settings;
+      if (s.mode === 'double') {
+        this.chars.forEach(c => {
+          c.role = 'hunter';
+          c.frozen = false;
+          c.aiState = 'patrol';
+        });
+        this.addFeed('GO GO GO! Everyone hunts everyone!');
+      } else {
+        this.releaseHunters();
+        this.addFeed('Hunt is ON!');
+      }
+      this.phase = 'round';
+      this.roundEndTime = performance.now() / 1000 + s.roundTime;
+    },
+
+    endRound(reason) {
+      this.phase = 'results';
+      const s = this.settings;
+      let title = '', lines = [];
+      if (s.mode === 'normal') {
+        const hidersLeft = this.chars.filter(c => c.role === 'hider' && c.alive).length;
+        if (hidersLeft > 0) { title = 'HIDERS WIN!'; lines.push(`${hidersLeft} hider(s) survived the clock.`); }
+        else { title = 'HUNTERS WIN!'; lines.push('Every hider was tagged out.'); }
+      } else if (s.mode === 'infection') {
+        const hidersLeft = this.chars.filter(c => c.role === 'hider' && c.alive).length;
+        if (hidersLeft > 0) { title = 'HIDERS WIN!'; lines.push(`${hidersLeft} hider(s) never got infected.`); }
+        else { title = 'HUNTERS WIN!'; lines.push('The infection spread to everyone.'); }
+      } else if (s.mode === 'double') {
+        const ranked = [...this.chars].sort((a, b) => b.tagsMade - a.tagsMade);
+        const top = ranked[0];
+        title = `${top.name.toUpperCase()} WINS!`;
+        lines.push(`${top.name} tagged ${top.tagsMade} player(s).`);
+        ranked.slice(0, 6).forEach((c, i) => lines.push(`${i + 1}. ${c.name} — ${c.tagsMade} tag(s)`));
+      }
+      this.results = { title, lines };
+      window.dispatchEvent(new CustomEvent('mc-results', { detail: this.results }));
+    },
+
+    checkWinConditions() {
+      const s = this.settings;
+      if (this.phase !== 'round') return;
+      if (s.mode === 'normal') {
+        const hidersLeft = this.chars.filter(c => c.role === 'hider' && c.alive).length;
+        if (hidersLeft === 0) this.endRound('all-tagged');
+      } else if (s.mode === 'infection') {
+        const hidersLeft = this.chars.filter(c => c.role === 'hider' && c.alive).length;
+        if (hidersLeft === 0) this.endRound('all-infected');
+      }
+    },
+
+    addFeed(msg) {
+      this.feed.unshift({ msg, t: performance.now() / 1000 });
+      if (this.feed.length > 6) this.feed.pop();
+      window.dispatchEvent(new CustomEvent('mc-feed', { detail: this.feed }));
+    },
+
+    /* ---------------- TAG / HIT RESOLUTION ---------------- */
+    registerHit(shooter, target) {
+      if (!target.alive) return;
+      const s = this.settings;
+      if (s.mode === 'normal') {
+        target.alive = false;
+        target.group.visible = false;
+        this.addFeed(`${target.name} was tagged by ${shooter.name}!`);
+        window.dispatchEvent(new CustomEvent('mc-hit', { detail: { isYou: shooter.isHuman, victimIsYou: target.isHuman } }));
+        this.checkWinConditions();
+      } else if (s.mode === 'infection') {
+        target.role = 'hunter';
+        target.mat.emissive && target.mat.emissive.set('#3a0010');
+        this.addFeed(`${target.name} got infected by ${shooter.name}!`);
+        window.dispatchEvent(new CustomEvent('mc-infect', { detail: { isYou: shooter.isHuman, victimIsYou: target.isHuman } }));
+        this.checkWinConditions();
+      } else if (s.mode === 'double') {
+        if (performance.now() / 1000 < target.stunnedUntil) return; // invulnerable window
+        shooter.tagsMade++;
+        target.stunnedUntil = performance.now() / 1000 + 2.2;
+        this.addFeed(`${shooter.name} tagged ${target.name}! (${shooter.tagsMade})`);
+        window.dispatchEvent(new CustomEvent('mc-hit', { detail: { isYou: shooter.isHuman, victimIsYou: target.isHuman } }));
+      }
+    },
+
+    /* ---------------- PAINT / POSE ---------------- */
+    applyEyedropper(ch) {
+      const THREE = window.THREE;
+      const raycaster = new THREE.Raycaster();
+      raycaster.setFromCamera({ x: 0, y: 0 }, this.camera);
+      const targets = [...this.world.tiles, ...this.world.obstacles.map(o => o.mesh)];
+      const hits = raycaster.intersectObjects(targets, false);
+      if (hits.length === 0) return null;
+      const color = hits[0].object.material.color.clone();
+      ch.mat.color.copy(color);
+      return '#' + color.getHexString();
+    },
+
+    cyclePose(ch) {
+      const order = ['stand', 'crouch', 'lie'];
+      const idx = (order.indexOf(ch.pose) + 1) % order.length;
+      ch.pose = order[idx];
+      ch.poseTargetScale = ch.pose === 'stand' ? 1 : (ch.pose === 'crouch' ? 0.62 : 0.32);
+      return ch.pose;
+    },
+
+    /* ---------------- INPUT ---------------- */
+    _bindInput() {
+      window.addEventListener('keydown', (e) => {
+        this.keys[e.code] = true;
+        if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].includes(e.code)) e.preventDefault();
+        if (!this.started || this.phase === 'results') return;
+        if (!this.human || !this.human.alive) return;
+
+        if (e.code === 'KeyE') {
+          if (this.human.role === 'hider') {
+            const hex = this.applyEyedropper(this.human);
+            if (hex) {
+              window.dispatchEvent(new CustomEvent('mc-paint', { detail: hex }));
+              if (this.networkMode && this.onLocalPaint) this.onLocalPaint(hex);
+            }
+          } else {
+            window.dispatchEvent(new CustomEvent('mc-toast', { detail: "Hunters can't camouflage!" }));
+          }
+        }
+        if (e.code === 'KeyC') {
+          const p = this.cyclePose(this.human);
+          window.dispatchEvent(new CustomEvent('mc-pose', { detail: p }));
+          if (this.networkMode && this.onLocalPose) this.onLocalPose(p);
+        }
+      });
+      window.addEventListener('keyup', (e) => { this.keys[e.code] = false; });
+
+      this.canvas.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (!this.pointerLocked) { this.canvas.requestPointerLock(); return; }
+        this._tryShoot();
+      });
+
+      document.addEventListener('pointerlockchange', () => {
+        this.pointerLocked = document.pointerLockElement === this.canvas;
+        window.dispatchEvent(new CustomEvent('mc-lock', { detail: this.pointerLocked }));
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!this.pointerLocked) return;
+        this.yaw -= e.movementX * 0.0026;
+        this.pitch -= e.movementY * 0.0022;
+        this.pitch = Math.max(-0.9, Math.min(0.75, this.pitch));
+      });
+    },
+
+    _tryShoot() {
+      const now = performance.now() / 1000;
+      if (now - this.lastShot < 0.35) return;
+      if (!this.human || !this.human.alive || this.phase !== 'round') return;
+      if (this.human.role !== 'hunter') { window.dispatchEvent(new CustomEvent('mc-toast', { detail: 'Only hunters can shoot!' })); return; }
+      this.lastShot = now;
+      this._fireFrom(this.human);
+    },
+
+    _fireFrom(shooter) {
+      const THREE = window.THREE;
+      const raycaster = new THREE.Raycaster();
+      let origin, dir;
+      if (shooter.isHuman) {
+        raycaster.setFromCamera({ x: 0, y: 0 }, this.camera);
+        origin = raycaster.ray.origin.clone();
+        dir = raycaster.ray.direction.clone();
+      } else {
+        origin = shooter.group.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+        const targetPos = shooter.aiTarget ? shooter.aiTarget.clone().add(new THREE.Vector3(0, 1, 0)) : origin.clone();
+        dir = targetPos.sub(origin).normalize();
+        raycaster.set(origin, dir);
+      }
+      raycaster.far = 45;
+
+      const meshTargets = [
+        ...this.world.obstacles.map(o => o.mesh),
+        ...this.chars.filter(c => c !== shooter && c.alive && c.group.visible).map(c => c.group.children[0])
+      ];
+      const hits = raycaster.intersectObjects(meshTargets, false);
+      window.dispatchEvent(new CustomEvent('mc-shot', { detail: { from: origin, dir } }));
+      if (hits.length === 0) return;
+      const hit = hits[0].object;
+      const target = this.chars.find(c => c.group.children[0] === hit);
+      if (!target) return; // hit a wall/prop
+      const s = this.settings;
+      const validTarget = s.mode === 'double' ? true : target.role === 'hider';
+      if (!validTarget) return;
+      if (this.networkMode) {
+        if (shooter.isHuman && this.onLocalShot) this.onLocalShot(target.netId);
+      } else {
+        this.registerHit(shooter, target);
+      }
+    },
+
+    /* ---------------- COLLISION ---------------- */
+    _resolveCollision(pos, radius) {
+      const half = this.world.size / 2 - radius - 0.3;
+      pos.x = Math.max(-half, Math.min(half, pos.x));
+      pos.z = Math.max(-half, Math.min(half, pos.z));
+      for (const o of this.world.obstacles) {
+        const dx = pos.x - o.x, dz = pos.z - o.z;
+        const ox = Math.max(-o.hx - radius, Math.min(o.hx + radius, dx));
+        const oz = Math.max(-o.hz - radius, Math.min(o.hz + radius, dz));
+        // closest point on expanded box to circle center
+        const cx = Math.max(-o.hx, Math.min(o.hx, dx));
+        const cz = Math.max(-o.hz, Math.min(o.hz, dz));
+        const distX = dx - cx, distZ = dz - cz;
+        const dist = Math.hypot(distX, distZ);
+        if (dist < radius && dist > 0.0001) {
+          const push = (radius - dist);
+          pos.x += (distX / dist) * push;
+          pos.z += (distZ / dist) * push;
+        } else if (dist <= 0.0001) {
+          // center inside box - push out along shortest axis
+          pos.x += radius;
+        }
+      }
+    },
+
+    /* ---------------- BOT AI ---------------- */
+    _updateAI(dt, now) {
+      const size = this.world.size;
+      for (const c of this.chars) {
+        if (c.isHuman || !c.alive || c.frozen) continue;
+
+        if (this.phase === 'prep') {
+          if (!c.hasPrepped) {
+            if (!c.aiTarget || c.aiRepickAt < now) {
+              const rng = Math.random;
+              c.aiTarget = new (window.THREE.Vector3)(randRange(rng, -size / 2 + 4, size / 2 - 4), 0, randRange(rng, -size / 2 + 4, size / 2 - 4));
+              c.aiRepickAt = now + 999;
+            }
+            this._stepToward(c, c.aiTarget, dt, 1);
+            if (c.group.position.distanceTo(c.aiTarget) < 1.2 || now > this.prepEndTime - 2) {
+              // sample nearest obstacle/tile color
+              const options = [...this.world.tiles, ...this.world.obstacles.map(o => o.mesh)];
+              let best = options[Math.floor(Math.random() * options.length)];
+              c.mat.color.copy(best.material.color);
+              const poses = ['stand', 'crouch', 'lie'];
+              c.pose = poses[Math.floor(Math.random() * poses.length)];
+              c.poseTargetScale = c.pose === 'stand' ? 1 : (c.pose === 'crouch' ? 0.62 : 0.32);
+              c.hasPrepped = true;
+            }
+          }
+          continue;
+        }
+
+        if (this.phase === 'round') {
+          if (c.role === 'hider') {
+            // idle jitter
+            if (now > (c.aiRepickAt || 0)) {
+              c.aiRepickAt = now + randRange(Math.random, 3, 7);
+              const rng = Math.random;
+              const jitter = new (window.THREE.Vector3)(
+                c.group.position.x + randRange(rng, -1.5, 1.5), 0,
+                c.group.position.z + randRange(rng, -1.5, 1.5));
+              c.aiTarget = jitter;
+            }
+            if (c.aiTarget) this._stepToward(c, c.aiTarget, dt, 0.3);
+          } else {
+            // hunter AI: find target
+            if (now < c.stunnedUntil) continue;
+            let candidates = this.chars.filter(o => o !== c && o.alive && (this.settings.mode === 'double' ? now >= o.stunnedUntil : o.role === 'hider'));
+            let target = null, bestD = Infinity;
+            for (const cand of candidates) {
+              const d = c.group.position.distanceTo(cand.group.position);
+              if (d < bestD) { bestD = d; target = cand; }
+            }
+            if (target && bestD < 22) {
+              c.aiState = 'chase';
+              c.aiTarget = target.group.position.clone();
+              this._stepToward(c, c.aiTarget, dt, 1.05);
+              if (bestD < 2.4 && now - (c._lastFire || 0) > 0.9) {
+                c._lastFire = now;
+                this._fireFrom(c);
+              }
+            } else {
+              c.aiState = 'patrol';
+              if (!c.aiTarget || c.group.position.distanceTo(c.aiTarget) < 1.5 || now > (c.aiRepickAt || 0)) {
+                const rng = Math.random;
+                c.aiTarget = new (window.THREE.Vector3)(randRange(rng, -size / 2 + 5, size / 2 - 5), 0, randRange(rng, -size / 2 + 5, size / 2 - 5));
+                c.aiRepickAt = now + 6;
+              }
+              this._stepToward(c, c.aiTarget, dt, 0.6);
+            }
+          }
+        }
+      }
+    },
+
+    _stepToward(c, target, dt, speedMul) {
+      const THREE = window.THREE;
+      const dir = new THREE.Vector3(target.x - c.group.position.x, 0, target.z - c.group.position.z);
+      const d = dir.length();
+      if (d > 0.05) {
+        dir.normalize();
+        c.yaw = Math.atan2(dir.x, dir.z);
+        const pos = c.group.position.clone();
+        pos.x += dir.x * c.speed * speedMul * dt;
+        pos.z += dir.z * c.speed * speedMul * dt;
+        this._resolveCollision(pos, 0.5);
+        c.group.position.copy(pos);
+      }
+    },
+
+    /* ---------------- TAUNTS ---------------- */
+    _updateTaunts(now) {
+      for (const c of this.chars) {
+        if (!c.alive || c.role !== 'hider' || this.phase === 'results') continue;
+        if (this.networkMode && !c.isHuman) continue; // remote taunts arrive via network events only
+        if (c.nextTaunt === 0) this.scheduleTaunt(c);
+        if (now >= c.nextTaunt) {
+          c.pulseT = 0.001;
+          this.scheduleTaunt(c);
+          window.dispatchEvent(new CustomEvent('mc-taunt', { detail: c.isHuman }));
+          if (this.networkMode && c.isHuman && this.onLocalTaunt) this.onLocalTaunt();
+        }
+      }
+    },
+
+    /* ---------------- MAIN LOOP ---------------- */
+    update() {
+      const dt = Math.min(this.clock.getDelta(), 0.06);
+      const now = performance.now() / 1000;
+
+      if (this.started) {
+        if (!this.networkMode) {
+          if (this.phase === 'prep' && now >= this.prepEndTime) this.goToRound();
+          if (this.phase === 'round' && now >= this.roundEndTime) this.endRound('timeout');
+          this._updateAI(dt, now);
+        } else {
+          this._updateRemotes(dt);
+        }
+        this._updateTaunts(now);
+        this._updateHuman(dt);
+        this._updatePoses(dt);
+        this._updatePulses(dt);
+      }
+
+      this.renderer.render(this.scene, this.camera);
+      this._uiTick += dt;
+      if (this._uiTick > 0.1) {
+        this._uiTick = 0;
+        window.dispatchEvent(new CustomEvent('mc-tick', { detail: this._snapshot() }));
+      }
+    },
+
+    /* ---- smoothly interpolate remote (networked) players toward their last reported transform ---- */
+    _updateRemotes(dt) {
+      const t = Math.min(1, dt * 10);
+      for (const c of this.chars) {
+        if (c.isHuman || !c.netTarget) continue;
+        const pos = c.group.position;
+        pos.x += (c.netTarget.x - pos.x) * t;
+        pos.z += (c.netTarget.z - pos.z) * t;
+        let dyaw = c.netTarget.yaw - c.yaw;
+        while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+        while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+        c.yaw += dyaw * t;
+        c.group.rotation.y = c.yaw;
+      }
+    },
+
+    _snapshot() {
+      const s = this.settings;
+      const now = performance.now() / 1000;
+      let timer = 0, phaseLabel = '';
+      if (this.phase === 'prep') { timer = Math.max(0, this.prepEndTime - now); phaseLabel = 'PREP'; }
+      else if (this.phase === 'round') { timer = Math.max(0, this.roundEndTime - now); phaseLabel = 'HUNT'; }
+      else phaseLabel = this.phase.toUpperCase();
+      const hidersLeft = this.chars.filter(c => c.role === 'hider' && c.alive).length;
+      const huntersCount = this.chars.filter(c => c.role === 'hunter').length;
+      return {
+        phase: this.phase, phaseLabel, timer,
+        role: this.human ? this.human.role : '-',
+        hidersLeft, huntersCount,
+        mode: s ? s.mode : '',
+        leaderboard: s && s.mode === 'double' ? [...this.chars].sort((a, b) => b.tagsMade - a.tagsMade).slice(0, 5).map(c => ({ name: c.name, tags: c.tagsMade })) : null
+      };
+    },
+
+    _updateHuman(dt) {
+      const c = this.human;
+      if (!c) return;
+      c.yaw = this.yaw;
+      if (c.alive && !c.frozen && this.phase !== 'results') {
+        const THREE = window.THREE;
+        let ix = 0, iz = 0;
+        if (this.keys['KeyW']) iz -= 1;
+        if (this.keys['KeyS']) iz += 1;
+        if (this.keys['KeyA']) ix -= 1;
+        if (this.keys['KeyD']) ix += 1;
+        if (ix || iz) {
+          const len = Math.hypot(ix, iz); ix /= len; iz /= len;
+          const forward = new THREE.Vector3(Math.sin(this.yaw), 0, Math.cos(this.yaw));
+          const right = new THREE.Vector3(Math.sin(this.yaw + Math.PI / 2), 0, Math.cos(this.yaw + Math.PI / 2));
+          const speedMul = c.pose === 'stand' ? 1 : (c.pose === 'crouch' ? 0.62 : 0.34);
+          const pos = c.group.position.clone();
+          pos.addScaledVector(forward, -iz * c.speed * speedMul * dt);
+          pos.addScaledVector(right, ix * c.speed * speedMul * dt);
+          this._resolveCollision(pos, 0.5);
+          c.group.position.copy(pos);
+        }
+      }
+      c.group.rotation.y = this.yaw;
+
+      // third-person chase camera
+      const camDist = 5.2, camHeight = 2.4 + this.pitch * 3.4;
+      const bx = c.group.position.x - Math.sin(this.yaw) * camDist * Math.cos(this.pitch * 0.4 + 0.5);
+      const bz = c.group.position.z - Math.cos(this.yaw) * camDist * Math.cos(this.pitch * 0.4 + 0.5);
+      const desired = { x: bx, y: camHeight, z: bz };
+      this.camera.position.x += (desired.x - this.camera.position.x) * Math.min(1, dt * 8);
+      this.camera.position.y += (desired.y - this.camera.position.y) * Math.min(1, dt * 8);
+      this.camera.position.z += (desired.z - this.camera.position.z) * Math.min(1, dt * 8);
+      const lookAt = c.group.position.clone();
+      lookAt.y += 1.3;
+      this.camera.lookAt(lookAt);
+    },
+
+    _updatePoses(dt) {
+      for (const c of this.chars) {
+        c.poseScale += (c.poseTargetScale - c.poseScale) * Math.min(1, dt * 6);
+        c.group.scale.y = c.poseScale;
+        const heightFactor = c.poseScale;
+        c.group.children[0].position.y = c.baseBody * heightFactor;
+        c.group.children[1].position.y = c.baseHead * heightFactor;
+        c.group.children[2].position.y = c.baseHead * heightFactor + 0.03;
+      }
+    },
+
+    _updatePulses(dt) {
+      for (const c of this.chars) {
+        if (c.pulseT > 0) {
+          c.pulseT += dt;
+          const t = c.pulseT / 0.9;
+          if (t >= 1) { c.pulseT = 0; c.pulse.material.opacity = 0; c.pulse.scale.setScalar(0.01); }
+          else {
+            c.pulse.scale.setScalar(0.3 + t * 3.2);
+            c.pulse.material.opacity = 0.7 * (1 - t);
+          }
+        }
+      }
+    }
+  };
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+
+  window.MeccaGame = Game;
+})();
+
+</script>
+<script>
+/* ===================== MECCA CAMELEON — SFX SYNTH ===================== */
+(function () {
+  'use strict';
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function beep({ freq = 440, dur = 0.12, type = 'sine', gain = 0.15, slideTo = null, delay = 0 }) {
+    try {
+      const c = getCtx();
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      const t0 = c.currentTime + delay;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g).connect(c.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.02);
+    } catch (e) { /* audio not available yet, ignore */ }
+  }
+
+  window.MeccaSFX = {
+    unlock() { getCtx(); },
+    taunt(isYou) { beep({ freq: 1046, dur: 0.28, type: 'triangle', gain: isYou ? 0.22 : 0.1, slideTo: 1318 }); },
+    shoot() { beep({ freq: 620, dur: 0.09, type: 'square', gain: 0.16, slideTo: 220 }); },
+    hit() { beep({ freq: 180, dur: 0.22, type: 'sawtooth', gain: 0.2, slideTo: 60 }); },
+    infect() { beep({ freq: 300, dur: 0.35, type: 'square', gain: 0.18, slideTo: 700 }); },
+    paint() { beep({ freq: 500, dur: 0.08, type: 'sine', gain: 0.12, slideTo: 900 }); },
+    pose() { beep({ freq: 380, dur: 0.06, type: 'sine', gain: 0.1 }); },
+    ui() { beep({ freq: 700, dur: 0.05, type: 'sine', gain: 0.08 }); },
+    start() { beep({ freq: 440, dur: 0.15, type: 'triangle', gain: 0.18, slideTo: 880, delay: 0 }); beep({ freq: 660, dur: 0.2, type: 'triangle', gain: 0.16, slideTo: 990, delay: 0.12 }); },
+    win() { [0, 0.1, 0.2].forEach((d, i) => beep({ freq: 523 + i * 130, dur: 0.22, type: 'triangle', gain: 0.18, delay: d })); }
+  };
+})();
+
+</script>
+<script>
+/* ===================== MECCA CAMELEON — NETWORK CLIENT ===================== */
+(function () {
+  'use strict';
+
+  const MeccaNet = {
+    socket: null,
+    active: false,
+    serverUrl: '',
+    myId: null,
+    isHost: false,
+    lobby: null, // { hostId, settings, roster, phase }
+    _stateInterval: null,
+
+    /* ---- load the socket.io client straight from the target server ---- */
+    _loadClientLib(serverUrl) {
+      return new Promise((resolve, reject) => {
+        if (window.io) { resolve(); return; }
+        const script = document.createElement('script');
+        script.src = serverUrl.replace(/\/+$/, '') + '/socket.io/socket.io.js';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('Could not reach that server (failed to load its socket.io client). Double-check the URL — it should look like https://your-app.onrender.com with no trailing path.'));
+        document.head.appendChild(script);
+      });
+    },
+
+    _connect(serverUrl) {
+      return this._loadClientLib(serverUrl).then(() => new Promise((resolve, reject) => {
+        const socket = window.io(serverUrl, { reconnection: false, timeout: 8000 });
+        const t = setTimeout(() => {
+          socket.close();
+          reject(new Error('Connection timed out. Free hosts can take ~30s to wake up from sleep — try again in a moment.'));
+        }, 9000);
+        socket.once('connect', () => { clearTimeout(t); resolve(socket); });
+        socket.once('connect_error', (e) => { clearTimeout(t); reject(new Error('Could not connect: ' + e.message)); });
+      }));
+    },
+
+    _bind(socket) {
+      socket.on('lobby-state', (d) => {
+        this.lobby = d;
+        this.isHost = (d.hostId === this.myId);
+        window.dispatchEvent(new CustomEvent('mcnet-lobby-state', { detail: d }));
+      });
+      socket.on('lobby-error', (e) => {
+        window.dispatchEvent(new CustomEvent('mcnet-error', { detail: e.message }));
+      });
+      socket.on('match-start', (d) => {
+        window.dispatchEvent(new CustomEvent('mcnet-match-start', { detail: d }));
+      });
+      socket.on('phase-change', (d) => { window.MeccaGame.applyNetPhase(d); });
+      socket.on('state', (d) => window.MeccaGame.applyNetState(d.id, d));
+      socket.on('paint', (d) => window.MeccaGame.applyNetPaint(d.id, d.colorHex));
+      socket.on('pose', (d) => window.MeccaGame.applyNetPose(d.id, d.pose));
+      socket.on('taunt', (d) => window.MeccaGame.applyNetTaunt(d.id));
+      socket.on('hit', (d) => window.MeccaGame.applyNetHit(d));
+      socket.on('results', (d) => window.MeccaGame.applyNetResults(d));
+      socket.on('player-left', (d) => {
+        window.MeccaGame.removeRemote(d.id);
+        window.dispatchEvent(new CustomEvent('mcnet-player-left', { detail: d }));
+      });
+      socket.on('disconnect', () => {
+        this.active = false;
+        this._stopStateSync();
+        window.dispatchEvent(new CustomEvent('mcnet-disconnected'));
+      });
+    },
+
+    _armGameHooks() {
+      const G = window.MeccaGame;
+      G.onLocalShot = (targetId) => { if (targetId && this.socket) this.socket.emit('shoot', { targetId }); };
+      G.onLocalPaint = (hex) => { if (this.socket) this.socket.emit('paint', { colorHex: hex }); };
+      G.onLocalPose = (pose) => { if (this.socket) this.socket.emit('pose', { pose }); };
+      G.onLocalTaunt = () => { if (this.socket) this.socket.emit('taunt'); };
+    },
+
+    async createLobby(serverUrl, { lobbyName, password, playerName, settings }) {
+      const socket = await this._connect(serverUrl);
+      this.socket = socket; this.serverUrl = serverUrl;
+      this._bind(socket);
+      return new Promise((resolve, reject) => {
+        socket.once('lobby-joined', (d) => {
+          this.myId = d.yourId; this.isHost = d.isHost;
+          this.lobby = { hostId: d.yourId, settings: d.settings, roster: d.roster, phase: d.phase };
+          this.active = true;
+          this._armGameHooks();
+          resolve(d);
+        });
+        socket.once('lobby-error', (e) => reject(new Error(e.message)));
+        socket.emit('create-lobby', { lobbyName, password, playerName, settings });
+      });
+    },
+
+    async joinLobby(serverUrl, { lobbyName, password, playerName }) {
+      const socket = await this._connect(serverUrl);
+      this.socket = socket; this.serverUrl = serverUrl;
+      this._bind(socket);
+      return new Promise((resolve, reject) => {
+        socket.once('lobby-joined', (d) => {
+          this.myId = d.yourId; this.isHost = d.isHost;
+          this.lobby = { hostId: d.isHost ? d.yourId : null, settings: d.settings, roster: d.roster, phase: d.phase };
+          this.active = true;
+          this._armGameHooks();
+          resolve(d);
+        });
+        socket.once('lobby-error', (e) => reject(new Error(e.message)));
+        socket.emit('join-lobby', { lobbyName, password, playerName });
+      });
+    },
+
+    updateSettings(partial) { if (this.socket) this.socket.emit('update-settings', partial); },
+    startGame() { if (this.socket) this.socket.emit('start-game'); },
+    playAgain() { if (this.socket) this.socket.emit('play-again'); },
+
+    _startStateSync() {
+      this._stopStateSync();
+      this._stateInterval = setInterval(() => {
+        const h = window.MeccaGame.human;
+        if (!h || !this.socket || !this.socket.connected) return;
+        this.socket.emit('state', { x: h.group.position.x, y: 0, z: h.group.position.z, yaw: h.yaw, pose: h.pose });
+      }, 100);
+    },
+    _stopStateSync() {
+      if (this._stateInterval) clearInterval(this._stateInterval);
+      this._stateInterval = null;
+    },
+    startStateSync() { this._startStateSync(); },
+
+    leave() {
+      this._stopStateSync();
+      if (this.socket) {
+        try { this.socket.emit('leave-lobby'); this.socket.disconnect(); } catch (e) { /* ignore */ }
+      }
+      this.socket = null; this.active = false; this.lobby = null;
+      this.myId = null; this.isHost = false;
+    }
+  };
+
+  window.MeccaNet = MeccaNet;
+})();
+
+</script>
+<script>
+/* ===================== MECCA CAMELEON — UI / LOBBY ===================== */
+(function () {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const fallbackLobbies = {}; // used if window.storage unavailable (bots-practice lobby list)
+
+  const ROSTER_NAMES = [
+    'Camo Kevin', 'Sneaky Steve', 'Sir Hides-a-Lot', 'Blob Norris', 'Pixel Pete',
+    'Gary the Ghost', 'Chameleon Chad', 'Bush Brenda', 'Wally the Wall', 'Suspicious Susan',
+    'Barry Box', 'Freckle Fred', 'Nacho', 'Turnip Tim', 'Rocky Rhodes',
+    'Doris the Door', 'Lurky Larry', 'Mossy Moe', 'Crate Kate', 'Ninja Nadia',
+    'Puddle Paul', 'Shifty Shane', 'Bandit Bea', 'Gravel Gary', 'Cactus Carl'
+  ];
+
+  // ---- state for the LOCAL bots-practice flow ----
+  let current = {
+    lobbyName: '', password: '', map: 'canopy', mode: 'normal',
+    totalPlayers: 8, hunterCount: 2, roundTime: 90, prepTime: 30
+  };
+  let isHost = true;
+  let gameInited = false;
+  let loopStarted = false;
+
+  // ---- state for the ONLINE (real multiplayer) flow ----
+  let netSessionActive = false;
+  let onlineTab = 'create';
+
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.round(sec));
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    $(id).classList.add('active');
+  }
+
+  function toast(msg, ms) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), ms || 1800);
+  }
+
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  /* ============================================================
+     LOCAL BOTS-PRACTICE FLOW (unchanged behavior, simulated lobby)
+  ============================================================ */
+  function refreshCreateLabels() {
+    $('lbl-total').textContent = $('rng-total').value;
+    const total = parseInt($('rng-total').value, 10);
+    const huntersMax = Math.max(1, total - 1);
+    $('rng-hunters').max = huntersMax;
+    if (parseInt($('rng-hunters').value, 10) > huntersMax) $('rng-hunters').value = huntersMax;
+    $('lbl-hunters').textContent = $('rng-hunters').value;
+    $('lbl-time').textContent = fmtTime($('rng-time').value);
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    $('hunters-row').classList.toggle('disabled-row', mode === 'double');
+    $('rng-hunters').disabled = (mode === 'double');
+    $('hunters-note').textContent = mode === 'double'
+      ? 'Double mode: nobody starts as a Hunter — everyone hides, then everyone hunts at once.'
+      : 'How many players start the round as Hunters.';
+  }
+
+  function collectCreateSettings() {
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    return {
+      lobbyName: ($('inp-lobbyname').value || '').trim() || ('Lobby-' + Math.floor(1000 + Math.random() * 9000)),
+      password: $('inp-password').value || '',
+      map: $('sel-map').value,
+      mode,
+      totalPlayers: parseInt($('rng-total').value, 10),
+      hunterCount: mode === 'double' ? 0 : parseInt($('rng-hunters').value, 10),
+      roundTime: parseInt($('rng-time').value, 10),
+      prepTime: 30
+    };
+  }
+
+  async function saveLobby(settings) {
+    const record = { ...settings, hostName: 'Host', createdAt: Date.now() };
+    const key = 'lobby:' + settings.lobbyName;
+    try {
+      const res = await window.storage.set(key, JSON.stringify(record), true);
+      if (!res) fallbackLobbies[key] = record;
+    } catch (e) { fallbackLobbies[key] = record; }
+  }
+
+  async function listLobbies() {
+    const out = [];
+    try {
+      const listing = await window.storage.list('lobby:', true);
+      const keys = (listing && listing.keys) || [];
+      for (const k of keys) {
+        try {
+          const r = await window.storage.get(k, true);
+          if (r && r.value) out.push(JSON.parse(r.value));
+        } catch (e) { /* skip unreadable entry */ }
+      }
+    } catch (e) { /* storage unavailable, fall through to local cache */ }
+    Object.values(fallbackLobbies).forEach(v => out.push(v));
+    return out;
+  }
+
+  function renderLobbyCards(list, filterText) {
+    const wrap = $('list-lobbies');
+    wrap.innerHTML = '';
+    const q = (filterText || '').toLowerCase();
+    const filtered = list.filter(l => l.lobbyName.toLowerCase().includes(q));
+    if (filtered.length === 0) {
+      wrap.innerHTML = `<div class="empty-note">No lobbies found${q ? ' for “' + filterText + '”' : ''}. Try Create Practice Lobby, or Refresh.</div>`;
+      return;
+    }
+    filtered.sort((a, b) => b.createdAt - a.createdAt).forEach(l => {
+      const card = document.createElement('div');
+      card.className = 'lobby-card';
+      const modeLabel = { normal: 'Normal', infection: 'Infection', double: 'Double' }[l.mode] || l.mode;
+      const mapLabel = { canopy: 'Canopy Court', canyon: 'Color Canyon' }[l.map] || l.map;
+      card.innerHTML = `
+        <div class="lc-main">
+          <div class="lc-name">${escapeHtml(l.lobbyName)}</div>
+          <div class="lc-meta">${mapLabel} · ${modeLabel} · ${l.totalPlayers} players · ${fmtTime(l.roundTime)} round</div>
+        </div>
+        <button class="btn small accent">Load</button>`;
+      card.querySelector('button').addEventListener('click', () => openJoinPassword(l));
+      wrap.appendChild(card);
+    });
+  }
+
+  function openJoinPassword(lobby) {
+    $('join-modal-title').textContent = 'Load “' + lobby.lobbyName + '”';
+    $('join-pass-input').value = '';
+    $('join-pass-error').textContent = '';
+    $('join-modal').classList.add('show');
+    $('join-pass-input').focus();
+    $('join-modal').dataset.lobby = JSON.stringify(lobby);
+  }
+
+  function confirmJoin() {
+    const lobby = JSON.parse($('join-modal').dataset.lobby);
+    const attempt = $('join-pass-input').value || '';
+    if ((lobby.password || '') !== attempt) {
+      $('join-pass-error').textContent = 'Wrong password. Try again.';
+      MeccaSFX.ui();
+      return;
+    }
+    $('join-modal').classList.remove('show');
+    current = {
+      lobbyName: lobby.lobbyName, password: lobby.password, map: lobby.map, mode: lobby.mode,
+      totalPlayers: lobby.totalPlayers, hunterCount: lobby.hunterCount, roundTime: lobby.roundTime, prepTime: lobby.prepTime || 30
+    };
+    isHost = false;
+    netSessionActive = false;
+    enterLocalLobbyRoom();
+  }
+
+  function enterLocalLobbyRoom() {
+    netSessionActive = false;
+    $('lobby-title').textContent = current.lobbyName;
+    $('lobby-host-badge').textContent = isHost ? 'HOST' : 'GUEST';
+    $('lobby-host-badge').className = 'badge ' + (isHost ? 'badge-host' : 'badge-guest');
+    const modeLabel = { normal: 'Normal', infection: 'Infection', double: 'Double' }[current.mode];
+    const mapLabel = { canopy: 'Canopy Court', canyon: 'Color Canyon' }[current.map];
+    $('lobby-summary').innerHTML = `
+      <span><b>Map</b> ${mapLabel}</span>
+      <span><b>Mode</b> ${modeLabel}</span>
+      <span><b>Players</b> ${current.totalPlayers}</span>
+      ${current.mode !== 'double' ? `<span><b>Hunters</b> ${current.hunterCount}</span>` : ''}
+      <span><b>Round</b> ${fmtTime(current.roundTime)}</span>`;
+
+    $('lobby-net-note').style.display = 'flex';
+    $('lobby-net-note').className = '';
+    $('lobby-net-note').innerHTML = `⚠️ <span>This is a local practice lobby — there's no live backend here, so the roster below is filled with AI bots standing in for other players. Use <b>Play Online</b> from the main menu for real friends on other devices.</span>`;
+
+    const roster = $('roster-list');
+    roster.innerHTML = '';
+    const you = document.createElement('div');
+    you.className = 'roster-row';
+    you.innerHTML = `<span class="dot dot-you"></span><span>You</span><span class="roster-tag">${isHost ? 'Host' : 'Guest'}</span>`;
+    roster.appendChild(you);
+    const shuffled = [...ROSTER_NAMES].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < current.totalPlayers - 1; i++) {
+      const row = document.createElement('div');
+      row.className = 'roster-row';
+      row.innerHTML = `<span class="dot dot-bot"></span><span>${shuffled[i % shuffled.length]}</span><span class="roster-tag">Bot</span>`;
+      roster.appendChild(row);
+    }
+    $('lobby-waiting-msg').style.display = 'none';
+    $('btn-start').style.display = 'block';
+    $('btn-lobby-back').textContent = 'Back';
+    showScreen('screen-lobby');
+  }
+
+  function startLocalMatch() {
+    MeccaSFX.unlock();
+    document.getElementById('menu-root').style.display = 'none';
+    document.getElementById('game-root').style.display = 'block';
+    ensureGameInited();
+    window.MeccaGame.startMatch({ ...current });
+    MeccaSFX.start();
+    openGameOverlayDefaults();
+    ensureLoopRunning();
+  }
+
+  /* ============================================================
+     ONLINE (REAL MULTIPLAYER) FLOW
+  ============================================================ */
+  function refreshOnlineLabels() {
+    $('online-hunters-lbl').textContent = $('online-hunters').value;
+    $('online-roundtime-lbl').textContent = fmtTime($('online-roundtime').value);
+    const mode = document.querySelector('input[name="online-mode"]:checked').value;
+    $('online-hunters-row').classList.toggle('disabled-row', mode === 'double');
+    $('online-hunters').disabled = (mode === 'double');
+    $('online-hunters-note').textContent = mode === 'double'
+      ? 'Double mode: nobody starts as a Hunter — everyone hides, then everyone hunts at once.'
+      : 'How many players start the round as Hunters. Clamped to however many people have joined when you hit Start.';
+  }
+
+  function switchOnlineTab(tab) {
+    onlineTab = tab;
+    $('tab-create-btn').classList.toggle('active', tab === 'create');
+    $('tab-join-btn').classList.toggle('active', tab === 'join');
+    $('online-create-panel').classList.toggle('active', tab === 'create');
+    $('online-join-panel').classList.toggle('active', tab === 'join');
+    $('online-connect-btn').textContent = tab === 'create' ? 'Create & Connect' : 'Join';
+    $('online-status').textContent = '';
+    $('online-status').className = '';
+  }
+
+  function setOnlineStatus(msg, kind) {
+    const el = $('online-status');
+    el.textContent = msg;
+    el.className = kind || '';
+  }
+
+  async function rememberOnlinePrefs(serverUrl, playerName) {
+    try {
+      await window.storage.set('mp:lastServerUrl', serverUrl, false);
+      await window.storage.set('mp:lastPlayerName', playerName, false);
+    } catch (e) { /* non-fatal */ }
+  }
+
+  async function restoreOnlinePrefs() {
+    try {
+      const u = await window.storage.get('mp:lastServerUrl', false);
+      if (u && u.value) $('online-server-url').value = u.value;
+    } catch (e) { /* ignore */ }
+    try {
+      const n = await window.storage.get('mp:lastPlayerName', false);
+      if (n && n.value) $('online-playername').value = n.value;
+    } catch (e) { /* ignore */ }
+  }
+
+  async function onOnlineConnectClick() {
+    const serverUrl = ($('online-server-url').value || '').trim();
+    const playerName = ($('online-playername').value || '').trim() || 'Player';
+    if (!serverUrl) { setOnlineStatus('Enter the server URL your host gave you.', 'err'); return; }
+    if (!/^https?:\/\//i.test(serverUrl)) { setOnlineStatus('Server URL should start with http:// or https://', 'err'); return; }
+
+    $('online-connect-btn').disabled = true;
+    setOnlineStatus(onlineTab === 'create' ? 'Creating lobby & connecting…' : 'Connecting…', '');
+
+    try {
+      if (onlineTab === 'create') {
+        const mode = document.querySelector('input[name="online-mode"]:checked').value;
+        const lobbyName = ($('online-lobbyname').value || '').trim() || ('Lobby-' + Math.floor(1000 + Math.random() * 9000));
+        const settings = {
+          map: $('online-map').value,
+          mode,
+          hunterCount: mode === 'double' ? 0 : parseInt($('online-hunters').value, 10),
+          roundTime: parseInt($('online-roundtime').value, 10)
+        };
+        await window.MeccaNet.createLobby(serverUrl, { lobbyName, password: $('online-password').value || '', playerName, settings });
+      } else {
+        const lobbyName = ($('online-join-lobbyname').value || '').trim();
+        if (!lobbyName) { setOnlineStatus('Enter the lobby name to join.', 'err'); $('online-connect-btn').disabled = false; return; }
+        await window.MeccaNet.joinLobby(serverUrl, { lobbyName, password: $('online-join-password').value || '', playerName });
+      }
+      await rememberOnlinePrefs(serverUrl, playerName);
+      setOnlineStatus('Connected!', 'ok');
+      MeccaSFX.ui();
+      enterNetworkLobbyRoom();
+    } catch (err) {
+      setOnlineStatus(err.message || 'Could not connect.', 'err');
+    } finally {
+      $('online-connect-btn').disabled = false;
+    }
+  }
+
+  function enterNetworkLobbyRoom() {
+    netSessionActive = true;
+    renderNetworkLobby(window.MeccaNet.lobby);
+    showScreen('screen-lobby');
+  }
+
+  function renderNetworkLobby(d) {
+    if (!d) return;
+    const settings = d.settings || {};
+    $('lobby-title').textContent = settings.lobbyName || 'Lobby';
+    const amHost = window.MeccaNet.isHost;
+    $('lobby-host-badge').textContent = amHost ? 'HOST' : 'GUEST';
+    $('lobby-host-badge').className = 'badge ' + (amHost ? 'badge-host' : 'badge-guest');
+    const modeLabel = { normal: 'Normal', infection: 'Infection', double: 'Double' }[settings.mode] || settings.mode;
+    const mapLabel = { canopy: 'Canopy Court', canyon: 'Color Canyon' }[settings.map] || settings.map;
+    const roster = d.roster || [];
+    $('lobby-summary').innerHTML = `
+      <span><b>Map</b> ${mapLabel}</span>
+      <span><b>Mode</b> ${modeLabel}</span>
+      <span><b>Players</b> ${roster.length} connected</span>
+      ${settings.mode !== 'double' ? `<span><b>Hunters</b> ${settings.hunterCount}</span>` : ''}
+      <span><b>Round</b> ${fmtTime(settings.roundTime)}</span>`;
+
+    $('lobby-net-note').style.display = 'flex';
+    $('lobby-net-note').className = 'net-online';
+    $('lobby-net-note').innerHTML = `🌐 <span>Connected to <b>${escapeHtml(window.MeccaNet.serverUrl)}</b> — everyone in this roster is a real player.</span>`;
+
+    const list = $('roster-list');
+    list.innerHTML = '';
+    roster.forEach(p => {
+      const row = document.createElement('div');
+      row.className = 'roster-row';
+      const you = p.id === window.MeccaNet.myId;
+      const hostTag = p.id === d.hostId ? 'Host' : (you ? 'You' : 'Player');
+      row.innerHTML = `<span class="dot ${you ? 'dot-you' : 'dot-bot'}"></span><span>${escapeHtml(p.name)}${you ? ' (You)' : ''}</span><span class="roster-tag">${hostTag}</span>`;
+      list.appendChild(row);
+    });
+
+    if (amHost) {
+      $('btn-start').style.display = 'block';
+      $('lobby-waiting-msg').style.display = 'none';
+    } else {
+      $('btn-start').style.display = 'none';
+      $('lobby-waiting-msg').style.display = 'block';
+    }
+    $('btn-lobby-back').textContent = 'Leave';
+  }
+
+  function startNetworkGameFromLobby() {
+    if (!window.MeccaNet.isHost) return;
+    window.MeccaNet.startGame();
+  }
+
+  /* ============================================================
+     SHARED GAME-SCREEN HELPERS
+  ============================================================ */
+  function ensureGameInited() {
+    if (!gameInited) {
+      window.MeccaGame.init($('game-canvas'));
+      gameInited = true;
+    }
+  }
+  function openGameOverlayDefaults() {
+    $('pointer-prompt').classList.add('show');
+    $('results-screen').classList.remove('show');
+    $('pause-menu').classList.remove('show');
+  }
+  function ensureLoopRunning() {
+    if (loopStarted) return;
+    loopStarted = true;
+    requestAnimationFrame(loop);
+  }
+  function loop() {
+    window.MeccaGame.update();
+    requestAnimationFrame(loop);
+  }
+
+  function backToMainMenu() {
+    if (netSessionActive) { window.MeccaNet.leave(); netSessionActive = false; }
+    window.MeccaGame.resetToMenu();
+    document.getElementById('game-root').style.display = 'none';
+    document.getElementById('menu-root').style.display = 'flex';
+    if (document.pointerLockElement) document.exitPointerLock();
+    showScreen('screen-main');
+  }
+
+  function backToLobbyRoomFromGame() {
+    document.getElementById('game-root').style.display = 'none';
+    document.getElementById('menu-root').style.display = 'flex';
+    if (document.pointerLockElement) document.exitPointerLock();
+    if (netSessionActive && window.MeccaNet.lobby) {
+      renderNetworkLobby(window.MeccaNet.lobby);
+      showScreen('screen-lobby');
+    } else {
+      enterLocalLobbyRoom();
+    }
+  }
+
+  /* ---------------- HUD updates from game events ---------------- */
+  window.addEventListener('mc-tick', (e) => {
+    const d = e.detail;
+    $('hud-timer').textContent = fmtTime(d.timer);
+    $('hud-phase').textContent = d.phaseLabel;
+    $('hud-role').textContent = d.role.toUpperCase();
+    $('hud-role').className = 'pill role-' + d.role;
+    $('prep-banner').style.display = d.phase === 'prep' ? 'flex' : 'none';
+    if (d.phase === 'prep') $('prep-count').textContent = Math.ceil(d.timer);
+
+    if (d.mode === 'double') {
+      $('hud-counts').style.display = 'none';
+      $('hud-leaderboard').style.display = 'block';
+      if (d.leaderboard) {
+        $('hud-leaderboard').innerHTML = '<div class="lb-title">TAGS</div>' + d.leaderboard.map(p =>
+          `<div class="lb-row"><span>${escapeHtml(p.name)}</span><span>${p.tags}</span></div>`).join('');
+      }
+    } else {
+      $('hud-leaderboard').style.display = 'none';
+      $('hud-counts').style.display = 'flex';
+      $('hud-counts').innerHTML = `<span class="pill hiders">🫥 ${d.hidersLeft} Hiders</span><span class="pill hunters">🎯 ${d.huntersCount} Hunters</span>`;
+    }
+  });
+
+  window.addEventListener('mc-feed', (e) => {
+    const feed = e.detail;
+    $('hud-feed').innerHTML = feed.map(f => `<div class="feed-row">${escapeHtml(f.msg)}</div>`).join('');
+  });
+
+  window.addEventListener('mc-paint', (e) => {
+    $('hud-swatch-color').style.background = e.detail;
+    toast('Camouflaged! 🎨', 1000);
+    MeccaSFX.paint();
+  });
+  window.addEventListener('mc-pose', (e) => {
+    const label = { stand: 'Standing', crouch: 'Crouching', lie: 'Lying Flat' }[e.detail];
+    $('hud-pose-label').textContent = label;
+    toast(label, 900);
+    MeccaSFX.pose();
+  });
+  window.addEventListener('mc-toast', (e) => { toast(e.detail, 1400); });
+  window.addEventListener('mc-taunt', (e) => {
+    MeccaSFX.taunt(!!e.detail);
+    if (e.detail) toast('🔊 You whistled! Hunters may have heard that...', 1600);
+  });
+  window.addEventListener('mc-shot', () => { MeccaSFX.shoot(); });
+  window.addEventListener('mc-hit', (e) => {
+    MeccaSFX.hit();
+    if (e.detail && e.detail.victimIsYou) toast('You got tagged! 💀', 1600);
+    else if (e.detail && e.detail.isYou) toast('Tagged! 🎯', 1000);
+  });
+  window.addEventListener('mc-infect', (e) => {
+    MeccaSFX.infect();
+    if (e.detail && e.detail.victimIsYou) toast('You got infected! You are now a Hunter! 🧟', 2000);
+    else if (e.detail && e.detail.isYou) toast('Infected them! 🧟', 1000);
+  });
+  window.addEventListener('mc-lock', (e) => {
+    $('pointer-prompt').classList.toggle('show', !e.detail);
+  });
+  window.addEventListener('mc-results', (e) => {
+    const r = e.detail;
+    $('results-title').textContent = r.title;
+    $('results-lines').innerHTML = r.lines.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+    if (netSessionActive) {
+      $('btn-again').textContent = window.MeccaNet.isHost ? 'Play Again' : 'Back to Lobby';
+    } else {
+      $('btn-again').textContent = 'Play Again';
+    }
+    $('results-screen').classList.add('show');
+    if (document.pointerLockElement) document.exitPointerLock();
+    MeccaSFX.win();
+  });
+
+  /* ---------------- network events ---------------- */
+  window.addEventListener('mcnet-lobby-state', (e) => {
+    if (document.getElementById('screen-lobby').classList.contains('active')) {
+      renderNetworkLobby(e.detail);
+    }
+  });
+  window.addEventListener('mcnet-player-left', () => {
+    if (netSessionActive) toast('A player left the lobby.', 1400);
+  });
+  window.addEventListener('mcnet-error', (e) => {
+    setOnlineStatus(e.detail, 'err');
+    $('online-connect-btn').disabled = false;
+  });
+  window.addEventListener('mcnet-match-start', (e) => {
+    const d = e.detail;
+    MeccaSFX.unlock();
+    document.getElementById('menu-root').style.display = 'none';
+    document.getElementById('game-root').style.display = 'block';
+    ensureGameInited();
+    window.MeccaGame.startNetworkMatch(d.settings, d.roster, window.MeccaNet.myId, d.prepEndTime);
+    window.MeccaNet.startStateSync();
+    MeccaSFX.start();
+    openGameOverlayDefaults();
+    ensureLoopRunning();
+  });
+  window.addEventListener('mcnet-disconnected', () => {
+    if (netSessionActive) {
+      toast('Disconnected from server.', 2200);
+      netSessionActive = false;
+      window.MeccaGame.resetToMenu();
+      document.getElementById('game-root').style.display = 'none';
+      document.getElementById('menu-root').style.display = 'flex';
+      if (document.pointerLockElement) document.exitPointerLock();
+      showScreen('screen-online');
+    }
+  });
+
+  /* ---------------- PAUSE (Esc) ---------------- */
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' && document.getElementById('game-root').style.display === 'block') {
+      if ($('results-screen').classList.contains('show')) return;
+      const showing = $('pause-menu').classList.toggle('show');
+      if (showing && document.pointerLockElement) document.exitPointerLock();
+    }
+  });
+
+  /* ---------------- WIRE UP BUTTONS ---------------- */
+  function bind() {
+    $('btn-create').addEventListener('click', () => { MeccaSFX.ui(); refreshCreateLabels(); showScreen('screen-create'); });
+    $('btn-join').addEventListener('click', async () => { MeccaSFX.ui(); showScreen('screen-join'); refreshJoinList(); });
+    $('btn-online').addEventListener('click', () => { MeccaSFX.ui(); setOnlineStatus('', ''); showScreen('screen-online'); });
+    $('btn-quick').addEventListener('click', () => {
+      MeccaSFX.ui();
+      current = { lobbyName: 'Quick Match', password: '', map: 'canopy', mode: 'normal', totalPlayers: 8, hunterCount: 2, roundTime: 90, prepTime: 30 };
+      isHost = true;
+      enterLocalLobbyRoom();
+    });
+
+    $('btn-create-back').addEventListener('click', () => showScreen('screen-main'));
+    ['rng-total', 'rng-hunters', 'rng-time'].forEach(id => $(id).addEventListener('input', refreshCreateLabels));
+    document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener('change', refreshCreateLabels));
+    $('btn-create-confirm').addEventListener('click', async () => {
+      const s = collectCreateSettings();
+      current = s; isHost = true;
+      await saveLobby(s);
+      MeccaSFX.ui();
+      enterLocalLobbyRoom();
+    });
+
+    $('btn-join-back').addEventListener('click', () => showScreen('screen-main'));
+    $('btn-refresh').addEventListener('click', refreshJoinList);
+    $('inp-search').addEventListener('input', refreshJoinList);
+    $('btn-join-cancel').addEventListener('click', () => $('join-modal').classList.remove('show'));
+    $('btn-join-confirm').addEventListener('click', confirmJoin);
+    $('join-pass-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmJoin(); });
+
+    // online screen
+    $('btn-online-back').addEventListener('click', () => showScreen('screen-main'));
+    $('tab-create-btn').addEventListener('click', () => switchOnlineTab('create'));
+    $('tab-join-btn').addEventListener('click', () => switchOnlineTab('join'));
+    ['online-hunters', 'online-roundtime'].forEach(id => $(id).addEventListener('input', refreshOnlineLabels));
+    document.querySelectorAll('input[name="online-mode"]').forEach(r => r.addEventListener('change', refreshOnlineLabels));
+    $('online-connect-btn').addEventListener('click', onOnlineConnectClick);
+
+    $('btn-lobby-back').addEventListener('click', () => {
+      if (netSessionActive) {
+        window.MeccaNet.leave();
+        netSessionActive = false;
+        showScreen('screen-online');
+      } else {
+        showScreen(isHost ? 'screen-create' : 'screen-join');
+      }
+    });
+    $('btn-start').addEventListener('click', () => {
+      if (netSessionActive) startNetworkGameFromLobby();
+      else startLocalMatch();
+    });
+
+    $('btn-resume').addEventListener('click', () => { $('pause-menu').classList.remove('show'); $('game-canvas').requestPointerLock(); });
+    $('btn-quit').addEventListener('click', () => { $('pause-menu').classList.remove('show'); backToMainMenu(); });
+
+    $('btn-again').addEventListener('click', () => {
+      $('results-screen').classList.remove('show');
+      if (netSessionActive) {
+        if (window.MeccaNet.isHost) window.MeccaNet.playAgain();
+        backToLobbyRoomFromGame();
+      } else {
+        window.MeccaGame.startPrep();
+        MeccaSFX.start();
+      }
+    });
+    $('btn-mainmenu-fromresults').addEventListener('click', () => { $('results-screen').classList.remove('show'); backToMainMenu(); });
+
+    $('game-canvas').addEventListener('click', () => { if (!document.pointerLockElement) $('game-canvas').requestPointerLock(); });
+  }
+
+  async function refreshJoinList() {
+    const list = await listLobbies();
+    renderLobbyCards(list, $('inp-search').value);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    bind();
+    refreshCreateLabels();
+    refreshOnlineLabels();
+    restoreOnlinePrefs();
+    showScreen('screen-main');
+  });
+})();
+
+</script>
+</body>
+</html>
